@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La cueva de Maximo Alvarado</title>
+<meta name="description" content="El portafolio de Maximo Alvarado como un juego: recorré la cueva y descubrí cada proyecto.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07101d; color: #eaf4ff; font: 1rem/1.5 Archivo, system-ui, sans-serif; }
+canvas { display: block; touch-action: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #ffd879; outline-offset: 3px; }
+button, .btn { min-height: 44px; padding: 0 1rem; display: inline-flex; align-items: center; justify-content: center; font: inherit; font-weight: 700; color: #07101d; background: #eaf4ff; border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; }
+.hud { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .7rem 1rem; text-shadow: 0 2px 8px #000; }
+.hud strong { font-stretch: 120%; }
+.hud a { min-height: 44px; display: inline-flex; align-items: center; }
+#mapa { position: fixed; left: 50%; top: 3.6rem; translate: -50% 0; display: flex; gap: 2px; }
+#mapa button { width: 30px; min-height: 30px; padding: 0; background: none; }
+#mapa button::before { content: ""; width: 11px; height: 11px; rotate: 45deg; border: 2px solid #9fc4e8; }
+#mapa button.visto::before { background: #ffd879; border-color: #ffd879; }
+#mapa button[aria-current]::before { scale: 1.5; }
+#placa { position: fixed; left: 50%; bottom: 1.2rem; translate: -50% 0; width: min(34rem, calc(100% - 1.5rem)); padding: 1rem 1.2rem; background: #0b1626ee; border: 1px solid #9fc4e855; border-radius: 14px; transition: opacity .25s, transform .25s; }
+#placa.oculta { opacity: 0; transform: translateY(16px); visibility: hidden; }
+#placa h2 { margin: 0; font-size: 1.4rem; font-stretch: 120%; line-height: 1.15; }
+#placa p { margin: .35rem 0 .7rem; }
+#placa small { color: #ffd879; font-weight: 700; }
+#placa .fila { display: flex; flex-wrap: wrap; gap: .5rem; }
+#inicio { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; text-align: center; background: #07101dcc; z-index: 2; }
+#inicio h1 { margin: 0; font-size: clamp(2.4rem, 8vw, 5.5rem); font-stretch: 125%; line-height: .98; letter-spacing: -.035em; }
+#inicio p { margin: 0; max-width: 36ch; }
+[hidden] { display: none !important; }
+.tactil { position: fixed; bottom: max(.8rem, env(safe-area-inset-bottom)); display: none; gap: .6rem; user-select: none; -webkit-user-select: none; }
+.tactil button { width: 64px; height: 64px; border-radius: 50%; background: #eaf4ff2e; color: #fff; font-size: 1.4rem; touch-action: none; }
+#izqder { left: .8rem; } #salto { right: .8rem; }
+@media (max-width: 30rem) { .hud { font-size: .85rem; white-space: nowrap; } }
+@media (pointer: coarse) { .tactil { display: flex; } #placa { bottom: 6rem; max-height: 40vh; overflow: auto; } }
+</style>
+</head>
+<body>
+<header class="hud">
+  <strong>Maximo Alvarado</strong>
+  <span id="cuenta" role="status"></span>
+  <a href="index.html">Versión clásica</a>
+</header>
+<nav id="mapa" aria-label="Ir a un proyecto"></nav>
+<aside id="placa" class="oculta" aria-live="polite"></aside>
+<div id="inicio">
+  <h1>Maximo Alvarado</h1>
+  <p>Programador de Río Cuarto. Mis proyectos están repartidos por la cueva: andá a buscarlos.</p>
+  <p id="ayuda">Moverte: flechas o A y D. Saltar: espacio (dos veces para volar más). También podés tocar los rombos de arriba.</p>
+  <button type="button" id="entrar" disabled>Cargando la cueva…</button>
+  <p><a href="index.html">Prefiero la versión clásica</a></p>
+</div>
+<div class="tactil" id="izqder"><button type="button" data-k="izq" aria-label="Izquierda">◀</button><button type="button" data-k="der" aria-label="Derecha">▶</button></div>
+<div class="tactil" id="salto"><button type="button" data-k="salto" aria-label="Saltar">▲</button></div>
+<noscript><p style="position:fixed;bottom:1rem;left:1rem">El juego necesita JavaScript. <a href="index.html">Ver la versión clásica</a></p></noscript>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const falla = () => { $('#entrar').textContent = 'No se pudo abrir el 3D'; $('#ayuda').textContent = 'Este navegador no pudo cargar la cueva. La versión clásica tiene todo lo mismo.'; };
+let THREE, renderer;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) { falla(); throw e; }
+
+/* ---------- Contenido ---------- */
+const AZUL = 0x7cc4ff, VERDE = 0x3fd29a, AMARILLO = 0xf5b700;
+const ver = (id, texto = 'Probar la demo') => [texto, 'index.html#' + id];
+const ESTELAS = [
+  { n: 'MaxOrden', tipo: 'Proyecto principal', c: AMARILLO, t: 'Sistema para gimnasios: cuotas, deudas y asistencia, con bot de WhatsApp. Python, Flask y PostgreSQL.', links: [['Abrir MaxOrden', 'https://maxorden.com.ar'], ver('maxorden', 'Verlo desarmado')] },
+  { n: 'Scraping', tipo: 'Pasantía', c: AZUL, t: 'Hice programas que juntan datos de páginas web de forma automática.', links: [] },
+  { n: 'ScoutMe', tipo: 'Proyecto de 2025', c: AZUL, t: 'Conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.', links: [ver('scoutme', 'Ver más')] },
+  { n: 'Detector de imágenes falsas', tipo: 'En equipo', c: AZUL, t: 'Usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.', links: [] },
+  { n: 'KGram Stories', tipo: 'Universidad', c: AMARILLO, t: 'Aprende de un texto y adivina la palabra que sigue. Java.', links: [ver('kgram')] },
+  { n: 'Calculadora de racionales', tipo: 'Universidad', c: AMARILLO, t: 'Opera con fracciones usando una pila hecha a mano. Java.', links: [ver('racionales')] },
+  { n: 'Tienda con carrito', tipo: 'ProA', c: VERDE, t: 'Stock, carrito y total, inspirada en Hollow Knight. Python y Tkinter.', links: [ver('tienda')] },
+  { n: 'Registro del clima', tipo: 'ProA', c: VERDE, t: 'Con los datos del día dice qué clima hace y da consejos. Python.', links: [ver('clima')] },
+  { n: 'Compatibilidad de nombres', tipo: 'ProA', c: VERDE, t: 'Cuenta letras de dos nombres hasta llegar a un porcentaje. Python.', links: [ver('nombres')] },
+  { n: 'El banco', tipo: 'Descansá un rato', c: 0xcfe6ff, t: 'Llegaste al final. Si querés que armemos algo, escribime.', links: [['maxmes1119@gmail.com', 'mailto:maxmes1119@gmail.com'], ['GitHub', 'https://github.com/Maxi-avv']] },
+];
+
+/* ---------- Mapa: tramos de piso [desde, hasta, altura] y plataformas ---------- */
+const PASO = 11, xDe = i => 4 + i * PASO;
+const PISOS = [], PLATAFORMAS = [];
+ESTELAS.forEach((_, i) => {
+  const x = xDe(i), hueco = i % 2 ? 2.6 : 0;   // cada dos estelas, un pozo para saltar
+  PISOS.push([i ? x - PASO / 2 : -6, x + PASO / 2 - (i < ESTELAS.length - 1 ? hueco : -6), 0]);
+  if (i < ESTELAS.length - 1) PLATAFORMAS.push([x + 3.2, x + 5.4, i % 3 === 2 ? 1.7 : 1.3]);
+});
+const SUELOS = [...PISOS, ...PLATAFORMAS];
+
+/* ---------- Física (pura, se prueba con ?test) ---------- */
+const VEL = 6.2, SALTO = 10, GRAVEDAD = 26;
+function avanzar(p, entrada, dt) {
+  const q = { ...p };
+  q.vx = (entrada.der - entrada.izq) * VEL;
+  if (entrada.salto && q.saltos > 0) { q.vy = q.saltos === 2 ? SALTO : SALTO * .85; q.saltos--; }
+  q.vy -= GRAVEDAD * dt;
+  q.x = Math.max(-4, Math.min(xDe(ESTELAS.length - 1) + 6, q.x + q.vx * dt));
+  q.y += q.vy * dt;
+  q.piso = false;
+  for (const [a, b, h] of SUELOS)
+    if (q.vy <= 0 && q.x > a - .25 && q.x < b + .25 && p.y >= h - .001 && q.y <= h) { q.y = h; q.vy = 0; q.saltos = 2; q.piso = true; }
+  if (!q.piso && q.saltos === 2) q.saltos = 1;   // cayó sin saltar: queda un aleteo
+  return q;
+}
+
+/* ---------- Escena ---------- */
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+document.body.prepend(renderer.domElement);
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0x0a1a30);
+escena.fog = new THREE.Fog(0x0a1a30, 14, 46);
+const camara = new THREE.PerspectiveCamera(48, 1, .1, 100);
+escena.add(new THREE.HemisphereLight(0x8fc4ff, 0x0b1020, 1.15));
+const luna = new THREE.DirectionalLight(0x9fd0ff, .9); luna.position.set(-6, 10, 8); escena.add(luna);
+
+const azar = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const entre = (a, b) => a + azar() * (b - a);
+const roca = color => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true });
+const luz = color => new THREE.MeshBasicMaterial({ color, fog: false });
+const malla = (geo, mat, x = 0, y = 0, z = 0, padre = escena) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); padre.add(m); return m; };
+const piedra = new THREE.DodecahedronGeometry(1, 0), cono = new THREE.ConeGeometry(1, 1, 6), caja = new THREE.BoxGeometry(1, 1, 1);
+const LARGO = xDe(ESTELAS.length - 1) + 12;
+
+// muchas rocas iguales en una sola llamada de dibujo
+function campo(geo, mat, n, poner) {
+  const im = new THREE.InstancedMesh(geo, mat, n), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { poner(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+  escena.add(im);
+}
+// pilares y estalactitas en tres planos de profundidad
+for (const [z, color, n, ancho] of [[-7, 0x1b3556, 46, .8], [-14, 0x142a48, 50, 1.5], [-24, 0x10223c, 44, 2.6]]) {
+  campo(cono, roca(color), n, (o, i) => {
+    const alto = entre(3, 10) * (1 - z / 40), techo = i % 2;
+    o.position.set(-12 + (i / n) * (LARGO + 20) + entre(-2, 2), techo ? 11 - z * .22 - alto / 2 : -4 + alto / 2, z + entre(-2, 2));
+    o.rotation.set(techo ? Math.PI : 0, entre(0, 6), entre(-.08, .08));
+    o.scale.set(ancho * entre(.6, 1.6), alto, ancho * entre(.6, 1.4));
+  });
+}
+// primer plano oscuro, apenas asoma por abajo
+campo(piedra, roca(0x050b14), 50, (o, i) => { o.position.set(-8 + i * LARGO / 46, entre(-5.3, -4.6), entre(3.5, 5)); o.rotation.set(entre(0, 3), entre(0, 3), 0); o.scale.set(entre(.8, 2), entre(.7, 1.4), 1); });
+// cristales
+for (const color of [0x4fd8ff, 0x8f7bff, 0x3fd29a])
+  campo(cono, luz(color), 24, o => { o.position.set(entre(-6, LARGO), entre(-.9, .4), entre(-6, -3)); o.rotation.set(entre(-.5, .5), 0, entre(-.7, .7)); o.scale.set(entre(.07, .2), entre(.4, 1.2), entre(.07, .2)); });
+// piso y plataformas
+const matPiso = roca(0x223b5c), matBorde = roca(0x3d6288);
+for (const [a, b, h] of PISOS) {
+  malla(caja, matPiso, (a + b) / 2, h - 2.2, -.6).scale.set(b - a, 4, 3.6);
+  malla(caja, matBorde, (a + b) / 2, h - .1, -.6).scale.set(b - a + .12, .2, 3.75);
+  for (let x = a + .5; x < b - .4; x += entre(.7, 1.4)) malla(piedra, matPiso, x, h - entre(.5, 2.4), 1.15).scale.setScalar(entre(.2, .55));
+}
+for (const [a, b, h] of PLATAFORMAS) {
+  malla(caja, matBorde, (a + b) / 2, h - .14, 0).scale.set(b - a, .28, 1.5);
+  malla(cono, matPiso, (a + b) / 2, h - .7, 0).scale.set((b - a) * .4, -.9, .6);
+}
+
+// cartel de texto dibujado en un canvas
+function cartel(texto) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = 1024; c.height = 128;
+  g.font = '800 58px Archivo, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = '#000'; g.shadowBlur = 16; g.fillStyle = '#eaf4ff';
+  g.fillText(texto, 512, 64, 1000);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false }));
+  s.scale.set(5.6, .7, 1);
+  return s;
+}
+const halo = (() => {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
+  const d = g.createRadialGradient(64, 64, 0, 64, 64, 64); d.addColorStop(0, '#ffffffcc'); d.addColorStop(.3, '#ffffff44'); d.addColorStop(1, '#ffffff00');
+  g.fillStyle = d; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+function brillo(color, tam, padre, x = 0, y = 0, z = 0) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  s.scale.setScalar(tam); s.position.set(x, y, z); padre.add(s); return s;
+}
+
+// estelas: piedra tallada con un cristal que flota; la primera lleva una barra con discos y la última es un banco
+const cristales = ESTELAS.map((e, i) => {
+  const g = new THREE.Group(); g.position.set(xDe(i), 0, -1.3); escena.add(g);
+  const gris = roca(0x52708f);
+  if (i === ESTELAS.length - 1) {
+    const hierro = roca(0x8fa9cc);
+    malla(caja, hierro, 0, .6, 0, g).scale.set(2.6, .16, .8);
+    malla(caja, hierro, 0, 1.25, -.38, g).scale.set(2.6, .14, .1);
+    for (const x of [-1.15, 1.15]) { malla(caja, hierro, x, .3, 0, g).scale.set(.12, .6, .7); malla(caja, hierro, x, .95, -.38, g).scale.set(.12, .7, .12); }
+  } else {
+    malla(new THREE.CylinderGeometry(.85, 1, 2, 7), gris, 0, 1, 0, g).scale.z = .35;
+    malla(new THREE.SphereGeometry(.85, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), gris, 0, 2, 0, g).scale.z = .35;
+  }
+  if (i === 0) {
+    const barra = new THREE.Group(); barra.position.set(0, 1.25, .5); g.add(barra);
+    malla(caja, roca(0xaeb8cc), 0, 0, 0, barra).scale.set(2, .07, .07);
+    [[-.55, .55, AMARILLO], [-.38, .43, 0x11865a], [-.22, .32, 0xe2e4de], [.22, .32, 0xe2e4de], [.38, .43, 0x11865a], [.55, .55, AMARILLO]]
+      .forEach(([x, r, c]) => malla(new THREE.CylinderGeometry(r, r, .13, 20), roca(c), x, 0, 0, barra).rotation.z = Math.PI / 2);
+  }
+  const k = malla(new THREE.OctahedronGeometry(.32), luz(e.c), 0, 3.5, 0, g);
+  k.scale.y = 1.6;
+  brillo(e.c, 2.6, k);
+  const n = cartel(e.n); n.position.set(0, 4.45, 0); g.add(n);
+  return k;
+});
+const faro = new THREE.PointLight(0xffffff, 18, 12); escena.add(faro);
+
+// el personaje: una luciérnaga propia
+const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
+const oscuro = roca(0x26365a), bola = new THREE.SphereGeometry(1, 14, 10);
+malla(bola, luz(0xffd879), -.16, .36, 0, cuerpo).scale.set(.33, .29, .29);
+malla(bola, oscuro, .12, .55, 0, cuerpo).scale.set(.24, .25, .24);
+malla(bola, oscuro, .24, .88, 0, cuerpo).scale.setScalar(.27);
+for (const z of [-.11, .11]) {
+  malla(bola, luz(0xffffff), .46, .92, z, cuerpo).scale.setScalar(.06);
+  const antena = malla(caja, oscuro, .24, 1.22, z, cuerpo); antena.scale.set(.035, .34, .035); antena.rotation.set(z * 2, 0, -.35);
+  malla(bola, luz(0xffd879), .31, 1.39, z * 1.35, cuerpo).scale.setScalar(.055);
+}
+const alas = [-1, 1].map(l => {
+  const raiz = new THREE.Group(); raiz.position.set(0, .66, l * .12); cuerpo.add(raiz);
+  const ala = malla(bola, new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: .5, depthWrite: false }), -.24, .18, l * .26, raiz);
+  ala.scale.set(.32, .035, .2); ala.rotation.z = -.5;
+  return raiz;
+});
+for (const x of [-.02, .18]) malla(caja, oscuro, x, .08, 0, cuerpo).scale.set(.06, .2, .06);
+brillo(0xffd879, 3, bicho, -.16, .4, .1);
+const lampara = new THREE.PointLight(0xffd879, 14, 9); lampara.position.set(0, .8, .8); bicho.add(lampara);
+
+// motas de luz
+const N = 420, motas = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) motas.set([entre(-10, LARGO), entre(-2, 9), entre(-10, 3)], i * 3);
+const geoMotas = new THREE.BufferGeometry(); geoMotas.setAttribute('position', new THREE.BufferAttribute(motas, 3));
+const polvo = new THREE.Points(geoMotas, new THREE.PointsMaterial({ map: halo, color: 0xbfe4ff, size: .22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+escena.add(polvo);
+
+/* ---------- Juego ---------- */
+const nuevo = x => ({ x, y: 0, vx: 0, vy: 0, saltos: 2, piso: true });
+let p = nuevo(0), seguro = 0, cerca = -1, jugando = false, mira = 1, antes = 0;
+const vistas = new Set(), entrada = { izq: 0, der: 0, salto: false };
+
+const rombos = ESTELAS.map((e, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.title = e.n; b.setAttribute('aria-label', 'Ir a ' + e.n);
+  b.onclick = () => { empezar(); p = nuevo(xDe(i)); seguro = p.x; b.blur(); };
+  $('#mapa').append(b); return b;
+});
+const TOTAL = ESTELAS.length - 1;   // el banco no cuenta como proyecto
+const contar = () => $('#cuenta').textContent = `${[...vistas].filter(i => i < TOTAL).length} de ${TOTAL} descubiertos`;
+contar();
+
+function placa(i) {
+  const el = $('#placa');
+  el.classList.toggle('oculta', i < 0);
+  rombos.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  if (i < 0) return;
+  const e = ESTELAS[i], crear = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
+  const fila = crear('div', ''); fila.className = 'fila';
+  for (const [t, href] of e.links) {
+    const a = crear('a', t); a.className = 'btn'; a.href = href;
+    if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+    fila.append(a);
+  }
+  el.replaceChildren(crear('small', e.tipo), crear('h2', e.n), crear('p', e.t), fila);
+  vistas.add(i); rombos[i].classList.add('visto'); contar();
+}
+
+function empezar() { jugando = true; $('#inicio').hidden = true; }
+$('#entrar').disabled = false; $('#entrar').textContent = 'Entrar a la cueva';
+$('#entrar').onclick = () => { empezar(); $('#entrar').blur(); };
+
+const TECLAS = { ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der', Space: 'salto', ArrowUp: 'salto', KeyW: 'salto' };
+const apretar = (k, si) => { if (k === 'salto') { if (si) entrada.salto = true; } else entrada[k] = si ? 1 : 0; };
+addEventListener('keydown', e => {
+  const k = TECLAS[e.code];
+  // con un botón o enlace enfocado, el espacio es para ese control
+  if (!k || !jugando || (e.code === 'Space' && e.target.closest?.('a, button'))) return;
+  e.preventDefault();
+  if (!(e.repeat && k === 'salto')) apretar(k, true);
+});
+addEventListener('keyup', e => { const k = TECLAS[e.code]; if (k) apretar(k, false); });
+addEventListener('blur', () => { entrada.izq = entrada.der = 0; });
+document.querySelectorAll('.tactil button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); empezar(); apretar(b.dataset.k, true); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => apretar(b.dataset.k, false));
+});
+
+function medir() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h);
+  camara.aspect = w / h; camara.updateProjectionMatrix();
+}
+addEventListener('resize', medir); medir();
+
+function paso(ms) {
+  const dt = Math.min(.033, (ms - antes) / 1000 || .016), t = ms / 1000; antes = ms;
+  if (jugando) p = avanzar(p, entrada, dt);
+  entrada.salto = false;
+  if (p.piso) { const piso = PISOS.find(([a, b, h]) => h === p.y && p.x > a + .8 && p.x < b - .8); if (piso) seguro = p.x; }
+  if (p.y < -7) p = nuevo(seguro);          // cayó al pozo: vuelve al último lugar firme
+
+  const i = ESTELAS.findIndex((_, n) => Math.abs(p.x - xDe(n)) < 2.3);
+  if (jugando && i !== cerca) placa(cerca = i);
+
+  if (p.vx) mira = Math.sign(p.vx);
+  bicho.position.set(p.x, p.y, 0);
+  cuerpo.rotation.y += ((mira > 0 ? -.35 : Math.PI + .35) - cuerpo.rotation.y) * .2;
+  cuerpo.position.y = quieto ? 0 : p.piso ? Math.abs(Math.sin(t * 10)) * (p.vx ? .08 : .015) : .05;
+  alas.forEach((a, n) => a.rotation.x = (n ? 1 : -1) * (p.piso ? .15 : Math.sin(t * 45) * .7));
+  cristales.forEach((k, n) => { if (!quieto) { k.rotation.y = t + n; k.position.y = 3.5 + Math.sin(t * 1.6 + n) * .16; } });
+  faro.position.set(xDe(Math.max(0, Math.min(ESTELAS.length - 1, Math.round((p.x - 4) / PASO)))), 3, .2);
+  faro.color.setHex(ESTELAS[Math.max(0, Math.min(ESTELAS.length - 1, Math.round((p.x - 4) / PASO)))].c);
+  if (!quieto) polvo.position.y = Math.sin(t * .25) * .6;
+
+  // en pantalla angosta la cámara se aleja para que entre la estela
+  const lejos = camara.aspect < .8 ? 17 : camara.aspect < 1.2 ? 14 : 11;
+  const metaX = p.x + mira * 1.2, metaY = Math.max(2, p.y * .5 + 2);
+  camara.position.x += (metaX - camara.position.x) * Math.min(1, dt * 5);
+  camara.position.y += (metaY + 1 - camara.position.y) * Math.min(1, dt * 4);
+  camara.position.z = lejos;
+  // con la placa abajo, la escena sube para que no la tape
+  camara.lookAt(camara.position.x - mira * .25, camara.position.y - (camara.aspect < .8 ? 2.6 : 1.4), 0);
+  renderer.render(escena, camara);
+}
+camara.position.set(1, 3, 14);
+renderer.setAnimationLoop(paso);
+
+window.juego = { ir: x => { empezar(); p = nuevo(x); }, estado: () => ({ ...p, cerca, vistas: vistas.size }), xDe, entrada };
+
+// Autoprueba: abrir juego.html?test y mirar la consola
+if (location.search === '?test') {
+  const nada = { izq: 0, der: 0, salto: false };
+  const correr = (q, e, seg, saltarEn = []) => { for (let f = 0; f < seg * 60; f++) q = avanzar(q, { ...e, salto: saltarEn.includes(f) }, 1 / 60); return q; };
+  console.assert(correr(nuevo(0), nada, 1).y === 0, 'parado en el piso no se cae');
+  const borde = PISOS[1][1];
+  console.assert(correr(nuevo(borde - .5), { ...nada, der: 1 }, 1).y < -3, 'sin saltar cae al pozo');
+  console.assert(correr(nuevo(borde - .5), { ...nada, der: 1 }, 1, [0]).y >= 0, 'con un salto cruza el pozo');
+  console.assert(PLATAFORMAS.every(([, , h]) => h < SALTO * SALTO / (2 * GRAVEDAD)), 'plataformas al alcance');
+  console.log('Autoprueba terminada');
+}
+</script>
+</body>
+</html>
