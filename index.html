@@ -137,6 +137,34 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
   .trabajos li { grid-template-columns: 1fr auto; }
   .trabajos li > div { grid-column: 1 / -1; grid-row: 2; }
 }
+/* ---------- Proyectos que se pueden ver y tocar ---------- */
+.vitrina { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem 3rem; align-items: start; margin-top: 3rem; padding-top: 2rem; border-top: 2px solid #12182622; }
+.vitrina h3 { margin: .8rem 0; font-size: clamp(1.5rem, 2.6vw, 2.3rem); font-stretch: 118%; letter-spacing: -.025em; line-height: 1.1; }
+.vitrina small { display: block; margin-top: .6rem; font-size: .9rem; color: #545c6b; }
+.vitrina .sello { display: inline-block; }
+.demo { min-width: 0; padding: clamp(1rem, 2.5vw, 1.6rem); background: #fff; border: 1px solid #e2e4de; border-radius: 16px; box-shadow: 0 18px 40px -28px #0f1b3366; }
+.demo :is(input, textarea) { width: 100%; padding: .6rem .8rem; font: inherit; color: inherit; background: var(--hueso); border: 1px solid #c9ccc3; border-radius: 8px; }
+.demo input[type=range] { padding: 0; accent-color: var(--noche); }
+.demo label { display: block; margin-bottom: .7rem; font-weight: 600; font-size: .95rem; }
+.demo button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--noche); border: 2px solid var(--noche); border-radius: 8px; cursor: pointer; }
+.demo button.suave, .demo button[aria-pressed=false] { color: var(--noche); background: transparent; }
+.demo button:disabled { opacity: .4; cursor: default; }
+.fichas { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+.salida { margin-top: .8rem; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.pila { display: flex; flex-direction: column-reverse; gap: 4px; min-height: 8.5rem; margin-top: .8rem; padding: .5rem; border: 2px solid var(--noche); border-top: 0; border-radius: 0 0 10px 10px; }
+.pila i { padding: .25rem; text-align: center; font-style: normal; font-weight: 700; background: var(--amarillo); border-radius: 5px; }
+.filas { margin: 0; padding: 0; list-style: none; }
+.filas li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .45rem 0; border-bottom: 1px solid #e2e4de; }
+.captura img { display: block; width: 100%; height: auto; border: 1px solid #e2e4de; border-radius: 10px; }
+a.boton { display: inline-flex; align-items: center; justify-self: start; text-decoration: none; }
+@media (max-width: 52rem) { .vitrina { grid-template-columns: minmax(0, 1fr); } }
+html:not(.js) :is(.demo, #fotos) { display: none; }
+details { margin-top: .6rem; }
+summary { min-height: 44px; display: flex; align-items: center; gap: .4rem; font-weight: 700; cursor: pointer; }
+summary::before { content: "+"; } details[open] summary::before { content: "−"; }
+.captura { margin: 0; max-width: 32rem; }
+.captura button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--noche); border: 2px solid var(--noche); border-radius: 8px; cursor: pointer; }
+.captura button[aria-pressed=false] { color: var(--noche); background: transparent; }
 /* Sin JavaScript: todo el texto queda en una sola columna */
 html:not(.js) :is(.celular, .meses, .deuda, .boton) { display: none; }
 html:not(.js) :is(.viaje, .escena) { height: auto; }
@@ -251,6 +279,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <h2>Todo junto</h2>
       <p>También tiene check-in con QR, portal del socio, cobro con Mercado Pago y avisos por WhatsApp.</p>
       <p class="hecho">Gratis hasta 15 socios activos.</p>
+      <a class="boton" href="https://maxorden.com.ar" target="_blank" rel="noopener">Abrir MaxOrden</a>
     </section>
   </div>
 </main>
@@ -259,50 +288,76 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
   <h2>Otros proyectos</h2>
   <ul class="trabajos">
     <li>
-      <h3>Pasantía</h3>
-      <div><p>Hice scraping: programas que juntan datos de páginas web de forma automática.</p></div>
-    </li>
-    <li>
       <h3>ScoutMe</h3>
-      <div><p>Una plataforma que conecta jugadores con ojeadores: perfiles, videos, buscador, eventos y mensajes.</p><small>Python, Flask, SQLite y Bootstrap</small></div>
+      <div><p>Una plataforma que conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.</p><small>Un proyecto de 2025. Python, Flask, SQLite y Bootstrap.</small>
+        <details><summary>Ver capturas</summary>
+    <figure class="captura">
+      <img id="foto" src="img/scoutme-inicio.jpg" width="1009" height="720" loading="lazy" alt="ScoutMe: pantalla de inicio">
+      <div class="fichas" id="fotos"><button type="button" data-f="inicio" aria-pressed="true">Inicio</button><button type="button" data-f="eventos" aria-pressed="false">Eventos</button><button type="button" data-f="perfil" aria-pressed="false">Perfil del ojeador</button></div>
+    </figure>
+        </details>
+      </div>
     </li>
     <li>
       <h3>Detector de imágenes falsas</h3>
       <div><p>Un programa que usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.</p><small>Python y Transformers. Hecho en equipo.</small></div>
+    </li>
+    <li>
+      <h3>Pasantía</h3>
+      <div><p>Hice scraping: programas que juntan datos de páginas web de forma automática.</p></div>
     </li>
   </ul>
 </section>
 
 <section class="hoja clara" id="aula">
   <h2>Del aula</h2>
-  <p>Trabajos del colegio y de la universidad. Son ejercicios, no productos: muestran con qué fui aprendiendo.</p>
-  <ul class="trabajos">
-    <li>
-      <h3>KGram Stories</h3>
-      <div><p>Sugiere la próxima palabra de una frase según lo que aprendió de un texto. Con interfaz propia y pruebas.</p><small>Java y JUnit. Introducción a los Algoritmos, UNRC.</small></div>
-      <span class="sello uni">Universidad</span>
-    </li>
-    <li>
-      <h3>Calculadora de racionales</h3>
-      <div><p>Resuelve expresiones con fracciones usando una pila doblemente enlazada hecha a mano.</p><small>Java</small></div>
-      <span class="sello uni">Universidad</span>
-    </li>
-    <li>
-      <h3>Tienda con carrito</h3>
-      <div><p>Una aplicación de escritorio inspirada en Hollow Knight: stock, carrito y compra guardada en un archivo.</p><small>Python y Tkinter. Trabajo final de Programación IV.</small></div>
-      <span class="sello proa">ProA</span>
-    </li>
-    <li>
-      <h3>Registro del clima</h3>
-      <div><p>Pide los datos del día, los valida y da consejos según el tipo de clima.</p><small>Python, 6.º año</small></div>
-      <span class="sello proa">ProA</span>
-    </li>
-    <li>
-      <h3>Compatibilidad de nombres</h3>
-      <div><p>El juego de contar letras entre dos nombres hasta llegar a un porcentaje, hecho con listas y ciclos.</p><small>Python</small></div>
-      <span class="sello proa">ProA</span>
-    </li>
-  </ul>
+  <p>Trabajos del colegio y de la universidad. Son ejercicios, no productos. Probalos acá mismo.</p>
+  <article class="vitrina">
+    <div><span class="sello uni">Universidad</span><h3>KGram Stories</h3><p>Aprende de un texto y adivina la palabra que sigue. Escribí el comienzo y dejalo continuar.</p><small>Java y JUnit. Introducción a los Algoritmos, UNRC. Acá corre la misma lógica, pasada a JavaScript.</small></div>
+    <div class="demo">
+      <label>Texto del que aprende<textarea id="kg-texto" rows="3">el programa lee un texto y aprende qué palabra suele venir después. el programa lee mucho y aprende rápido. después escribe una frase nueva palabra por palabra.</textarea></label>
+      <label>Comienzo<input id="kg-frase" value="el programa"></label>
+      <div class="fichas"><button type="button" id="kg-mas">Agregar una palabra</button><button type="button" class="suave" id="kg-reset">Empezar de nuevo</button></div>
+      <p class="salida" id="kg-salida" aria-live="polite"></p><small id="kg-como"></small>
+    </div>
+  </article>
+  <article class="vitrina">
+    <div><span class="sello uni">Universidad</span><h3>Calculadora de racionales</h3><p>Opera con fracciones usando una pila doblemente enlazada hecha a mano. El operador va adelante y 1R2 significa un medio.</p><small>Java. Avanzá paso a paso y mirá la pila.</small></div>
+    <div class="demo">
+      <label>Expresión<input id="ra-exp" value="* + 1R2 2R3 6" autocomplete="off"></label>
+      <div class="fichas"><button type="button" id="ra-paso">Siguiente paso</button><button type="button" class="suave" id="ra-todo">Resolver</button></div>
+      <div class="pila" id="ra-pila" aria-label="Pila"></div>
+      <p class="salida" id="ra-salida" aria-live="polite"></p>
+    </div>
+  </article>
+  <article class="vitrina">
+    <div><span class="sello proa">ProA</span><h3>Tienda con carrito</h3><p>Una tienda inspirada en Hollow Knight: stock, carrito y total.</p><small>Python y Tkinter. Trabajo final de Programación IV.</small></div>
+    <div class="demo">
+      <ul class="filas" id="ti-productos"></ul>
+      <p class="salida">Carrito</p>
+      <ul class="filas" id="ti-carrito" aria-live="polite"></ul>
+      <p class="salida" id="ti-total"></p>
+      <div class="fichas"><button type="button" class="suave" id="ti-vaciar">Vaciar carrito</button></div>
+    </div>
+  </article>
+  <article class="vitrina">
+    <div><span class="sello proa">ProA</span><h3>Registro del clima</h3><p>Con los datos del día dice qué tipo de clima hace y da consejos.</p><small>Python, 6.º año.</small></div>
+    <div class="demo">
+      <label>Temperatura: <output id="o-temp"></output> °C<input type="range" id="temp" min="-10" max="45" value="28"></label>
+      <label>Humedad: <output id="o-hum"></output> %<input type="range" id="hum" min="0" max="100" value="70"></label>
+      <label>Viento: <output id="o-viento"></output> km/h<input type="range" id="viento" min="0" max="100" value="15"></label>
+      <p class="salida" id="cl-tipo"></p><ul id="cl-consejos" aria-live="polite"></ul>
+    </div>
+  </article>
+  <article class="vitrina">
+    <div><span class="sello proa">ProA</span><h3>Compatibilidad de nombres</h3><p>Cuenta las letras de dos nombres y las va sumando de las puntas hacia el centro hasta llegar a un porcentaje.</p><small>Python.</small></div>
+    <form class="demo" id="co-form">
+      <label>Primer nombre<input id="co-1" maxlength="20" required></label>
+      <label>Segundo nombre<input id="co-2" maxlength="20" required></label>
+      <button>Calcular</button>
+      <p class="salida" id="co-salida" aria-live="polite"></p><small id="co-pasos"></small>
+    </form>
+  </article>
 </section>
 
 <footer class="hoja contacto" id="contacto">
@@ -514,6 +569,142 @@ if (quieto) { addEventListener('scroll', () => cuadro()); addEventListener('resi
 cuadro(performance.now());
 if (location.hash && $(location.hash)) $(location.hash).scrollIntoView();
 
+/* ---------- Demos de los proyectos ---------- */
+const el = (tag, texto, padre) => { const e = document.createElement(tag); e.textContent = texto; padre?.append(e); return e; };
+
+$('#fotos').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('#foto').src = `img/scoutme-${b.dataset.f}.jpg`;
+  $('#foto').alt = 'ScoutMe: ' + b.textContent;
+  for (const o of $('#fotos').children) o.setAttribute('aria-pressed', o === b);
+});
+
+// KGram: igual que el TP, prueba del contexto más largo al más corto y, si no hay datos, elige al azar
+const palabrasDe = t => t.trim().split(/\s+/).filter(Boolean);
+function predecir(corpus, texto) {
+  for (let k = Math.min(3, texto.length); k > 0; k--) {
+    const clave = texto.slice(-k).join(' '), cuenta = new Map();
+    for (let i = 0; i + k < corpus.length; i++)
+      if (corpus.slice(i, i + k).join(' ') === clave) cuenta.set(corpus[i + k], (cuenta.get(corpus[i + k]) || 0) + 1);
+    if (cuenta.size) return { palabra: [...cuenta].sort((a, b) => b[1] - a[1])[0][0], k };
+  }
+  return { palabra: corpus[Math.floor(Math.random() * corpus.length)], k: 0 };
+}
+let frase = null;
+const soltarFrase = () => { frase = null; $('#kg-salida').textContent = $('#kg-como').textContent = ''; };
+$('#kg-mas').addEventListener('click', () => {
+  const corpus = palabrasDe($('#kg-texto').value);
+  frase ??= palabrasDe($('#kg-frase').value);
+  if (!corpus.length || !frase.length) { frase = null; $('#kg-salida').textContent = 'Escribí un texto y un comienzo.'; return; }
+  const { palabra, k } = predecir(corpus, frase);
+  frase.push(palabra);
+  $('#kg-salida').textContent = frase.join(' ');
+  $('#kg-como').textContent = k ? `“${palabra}”: la más frecuente después de las últimas ${k} palabra(s).` : `“${palabra}”: no había datos, la eligió al azar.`;
+});
+$('#kg-reset').addEventListener('click', soltarFrase);
+$('#kg-texto').addEventListener('input', soltarFrase);
+$('#kg-frase').addEventListener('input', soltarFrase);
+
+// Racionales en notación prefija: se lee de derecha a izquierda, como en Calculadora.java
+const mcd = (a, b) => b ? mcd(b, a % b) : Math.abs(a);
+function fraccion(n, d) {
+  if (!d) throw Error('No se puede dividir por cero.');
+  const g = mcd(n, d) * Math.sign(d);
+  return [n / g, d / g];
+}
+const texto = ([n, d]) => d === 1 ? `${n}` : `${n}R${d}`;
+function resolver(expresion) {
+  const pila = [], pasos = [];
+  for (const t of palabrasDe(expresion).reverse()) {
+    if ('+-*/'.includes(t) && t.length === 1) {
+      if (pila.length < 2) throw Error('Faltan números para “' + t + '”.');
+      const [a, b] = pila.pop(), [c, d] = pila.pop();
+      pila.push(t === '+' ? fraccion(a * d + c * b, b * d) : t === '-' ? fraccion(a * d - c * b, b * d) : t === '*' ? fraccion(a * c, b * d) : fraccion(a * d, b * c));
+    } else {
+      const m = t.match(/^(-?\d+)(?:R(-?\d+))?$/);
+      if (!m) throw Error('No entiendo “' + t + '”.');
+      pila.push(fraccion(+m[1], +(m[2] ?? 1)));
+    }
+    pasos.push({ t, pila: pila.map(texto) });
+  }
+  if (pila.length !== 1) throw Error(pila.length ? 'Sobran números.' : 'Escribí una expresión.');
+  return pasos;
+}
+let paso = 0;
+function verPila(hasta) {
+  $('#ra-pila').replaceChildren();
+  try {
+    const pasos = resolver($('#ra-exp').value);
+    paso = Math.min(hasta, pasos.length);
+    const p = pasos[paso - 1];
+    p?.pila.forEach(v => el('i', v, $('#ra-pila')));
+    $('#ra-salida').textContent = !p ? '' : paso === pasos.length ? 'Resultado: ' + p.pila[0] : `Leyó “${p.t}”`;
+  } catch (e) { paso = 0; $('#ra-salida').textContent = e.message; }
+}
+$('#ra-paso').addEventListener('click', () => verPila(paso + 1));
+$('#ra-todo').addEventListener('click', () => verPila(Infinity));
+$('#ra-exp').addEventListener('input', () => { paso = 0; $('#ra-pila').replaceChildren(); $('#ra-salida').textContent = ''; });
+
+const PRODUCTOS = [['Amuleto: Corazón Frágil', 75, 1], ['Mapa del Abismo', 80, 5], ['Llave Simple', 90, 3], ['Banco Portátil', 180, 2], ['Aguijón Puro', 800, 1], ['Fragmento de Máscara', 60, 8]];
+const carrito = new Map();
+function tienda() {
+  $('#ti-productos').replaceChildren();
+  $('#ti-carrito').replaceChildren();
+  let total = 0;
+  PRODUCTOS.forEach(([nombre, precio, stock], i) => {
+    const llevo = carrito.get(i) || 0;
+    const li = el('li', '', $('#ti-productos'));
+    el('span', `${nombre}, ${pesos(precio)} (quedan ${stock - llevo})`, li);
+    const b = el('button', 'Agregar', li);
+    b.type = 'button'; b.disabled = llevo >= stock; b.setAttribute('aria-label', 'Agregar ' + nombre);
+    b.onclick = () => { carrito.set(i, llevo + 1); tienda(); $('#ti-productos').children[i].querySelector('button').focus(); };
+    if (llevo) { total += precio * llevo; const f = el('li', '', $('#ti-carrito')); el('span', `${llevo} × ${nombre}`, f); el('b', pesos(precio * llevo), f); }
+  });
+  $('#ti-total').textContent = total ? 'Total: ' + pesos(total) : 'Está vacío.';
+}
+$('#ti-vaciar').addEventListener('click', () => { carrito.clear(); tienda(); });
+tienda();
+
+function clima() {
+  const t = +$('#temp').value, h = +$('#hum').value, v = +$('#viento').value;
+  $('#o-temp').value = t; $('#o-hum').value = h; $('#o-viento').value = v;
+  const tipo = t < 0 ? 'Frío extremo' : t <= 25 ? 'Templado' : 'Caluroso';
+  const c = [];
+  if (tipo === 'Frío extremo') c.push('Usá ropa abrigada, bufanda, gorro y guantes.', 'Evitá mojarte para no perder calor.');
+  if (tipo === 'Templado') c.push('Usá ropa clara y liviana.', 'Tomá mucha agua.', 'Evitá el sol directo al mediodía.');
+  if (tipo === 'Caluroso' && h < 60) c.push('Usá ropa ligera y llevá gafas de sol.', 'Hidratate.');
+  if (tipo === 'Caluroso' && h > 60) c.push('Riesgo de calor húmedo: mantenete hidratado.');
+  if (v > 41) c.push('Cerrá las ventanas y evitá la bicicleta.');
+  $('#cl-tipo').textContent = 'Clima: ' + tipo;
+  $('#cl-consejos').replaceChildren(...c.map(x => el('li', x)));
+}
+for (const s of ['#temp', '#hum', '#viento']) $(s).addEventListener('input', clima);
+clima();
+
+function compatibilidad(a, b) {
+  const junto = a >= b ? a + b : b + a;
+  let cont = [...new Set(junto)].map(l => [...junto].filter(x => x === l).length);
+  const pasos = [cont];
+  while (cont.length > 2) {
+    const n = [];
+    for (let i = 0; i < Math.floor(cont.length / 2); i++) n.push(cont[i] + cont.at(-(i + 1)));
+    if (cont.length % 2) n.push(cont[Math.floor(cont.length / 2)]);
+    pasos.push(cont = n);
+  }
+  let p = cont[0] * 10 + (cont[1] || 0);
+  if (p < 90) p += 10;
+  return { porcentaje: Math.min(p, 100), pasos };
+}
+$('#co-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = $('#co-1').value.trim(), b = $('#co-2').value.trim();
+  if (!a || !b) return;
+  const r = compatibilidad(a, b);
+  $('#co-salida').textContent = `${a} y ${b}: ${r.porcentaje}%`;
+  $('#co-pasos').textContent = r.pasos.map(p => p.join(' ')).join('  /  ');
+});
+
 // Autoprueba: abrir index.html?test y mirar la consola
 if (location.search === '?test') {
   const p = (alta, hoy, pagos) => periodosAdeudados(alta, hoy, new Set(pagos)).join();
@@ -523,6 +714,10 @@ if (location.search === '?test') {
   console.assert(p({ mes: 11, anio: 2025 }, { mes: 1, anio: 2026 }, []) === '12,1', 'cruza el cambio de año');
   console.assert(totalDe([10, 11]) === 64000, 'cada mes usa su precio');
   console.assert($('#v-adeudan').textContent === '16' && $('#v-faltan').textContent === '16', 'la pantalla arranca con los números de la demo');
+  console.assert(resolver('* + 1R2 2R3 6').at(-1).pila[0] === '7', 'fracciones');
+  console.assert(resolver('- 1R2 2R3').at(-1).pila[0] === '-1R6' && resolver('/ 1 -2').at(-1).pila[0] === '-1R2', 'resta y división negativa');
+  console.assert(predecir(['a', 'b', 'c', 'a', 'b', 'd', 'a', 'b', 'd'], ['a', 'b']).palabra === 'd', 'elige la más frecuente');
+  console.assert(compatibilidad('ana', 'leo').porcentaje === 43, 'compatibilidad');
   console.assert(POSES.every(x => x.length === 23), 'poses completas');
   console.log('Autoprueba terminada');
 }
