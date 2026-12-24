@@ -584,7 +584,7 @@ const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
 cuerpo.scale.setScalar(1.3);
 const suave = color => new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: new THREE.Color(color).multiplyScalar(.18) });
-const piel = suave(0xf2c29b), pelo = suave(0x4a2f22), buzo = suave(0x1fb58f), jean = suave(0x2e4a7d), suela = suave(0xf2f5ff), oscuro = suave(0x1c2238);
+const piel = suave(0xb27a52), pelo = suave(0x2a1a14), buzo = suave(0x1fb58f), jean = suave(0x2e4a7d), suela = suave(0xf2f5ff), oscuro = suave(0x1c2238);
 const negro = luz(0x141022);
 const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
 const esfera = new THREE.SphereGeometry(1, 24, 18);
@@ -612,24 +612,41 @@ const brazos = [-1, 1].map(l => {
 // cabeza
 const testa = articulacion(.02, 1.27, 0);
 elipse(piel, 0, 0, 0, .37, .36, .38, testa);
-const casco = pieza(new THREE.SphereGeometry(.4, 28, 18, 0, Math.PI * 2, 0, Math.PI * .52), pelo, -.02, .02, 0, testa); casco.rotation.z = .42;
-elipse(pelo, -.14, -.04, 0, .3, .32, .39, testa);
-for (const [x, y, z, r] of [[.24, .3, -.14, .13], [.27, .29, .05, .15], [.2, .32, .2, .11], [-.05, .42, .02, .14]]) elipse(pelo, x, y, z, r, r * .7, r, testa);
+// rulos: muchas bolitas sobre la cabeza, dejando libre la cara
+const casco = pieza(new THREE.SphereGeometry(.385, 28, 18, 0, Math.PI * 2, 0, Math.PI * .5), pelo, -.02, .02, 0, testa); casco.rotation.z = .5;
+elipse(pelo, -.13, -.02, 0, .29, .31, .38, testa);
+const rulo = new THREE.IcosahedronGeometry(1, 1);
+for (let i = 0; i < 150; i++) {
+  // puntos repartidos parejo en una esfera
+  const y = 1 - (i + .5) / 75, a = i * 2.39996, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+  const frente = x > .45 && y < .62, cuello = y < -.35 || (y < .1 && x > -.15);
+  if (frente || cuello) continue;
+  pieza(rulo, pelo, x * .4 - .02, y * .41 + .04, z * .41, testa).scale.setScalar(.095 + (i % 3) * .012);
+}
+for (let i = -3; i <= 3; i++) pieza(rulo, pelo, .26 - Math.abs(i) * .022, .31 - Math.abs(i) * .012, i * .085, testa).scale.setScalar(.085 + (i & 1) * .014);
+// cara: ojos con iris, cejas, nariz y sonrisa ancha con dientes
 const ojos = [-1, 1].map(l => {
-  const o = articulacion(.355, -.01, l * .13, testa); o.rotation.y = l * .36;
-  elipse(negro, 0, 0, 0, .035, .075, .055, o);
-  elipse(luz(0xffffff), .032, .03, -.015, .012, .024, .019, o);
+  const o = articulacion(.348, .0, l * .125, testa); o.rotation.y = l * .34;
+  elipse(luz(0xf6f1ea), 0, 0, 0, .03, .068, .066, o);
+  elipse(luz(0x3b2216), .022, -.004, -l * .006, .018, .047, .043, o);
+  elipse(negro, .036, -.004, -l * .006, .008, .026, .024, o);
+  elipse(luz(0xffffff), .043, .018, -.018, .005, .013, .011, o);
   return o;
 });
+for (const l of [-1, 1]) {
+  const ceja = pieza(capsula(.017, .085), pelo, .355, .105, l * .132, testa); ceja.rotation.set(Math.PI / 2 - l * .12, -l * .34, 0, 'YXZ');
+  elipse(piel, -.05, -.05, l * .365, .07, .09, .045, testa);   // orejas
+}
+elipse(suave(0xa06a45), .372, -.075, 0, .042, .038, .045, testa);
+const boca = pieza(new THREE.CircleGeometry(.075, 24, Math.PI, Math.PI), luz(0x4a1f22), .368, -.14, 0, testa); boca.rotation.y = Math.PI / 2;
+pieza(new THREE.PlaneGeometry(.11, .022), luz(0xffffff), .372, -.153, 0, testa).rotation.y = Math.PI / 2;
 const arco = new THREE.TorusGeometry(.055, .015, 8, 18, Math.PI);   // ojos felices, sentado
 const felices = [-1, 1].map(l => { const o = pieza(arco, negro, .37, -.02, l * .13, testa); o.rotation.y = Math.PI / 2 + l * .36; return o; });
-for (const l of [-1, 1]) elipse(luz(0xf29a86), .31, -.11, l * .22, .02, .032, .055, testa).rotation.y = l * .6;
-const boca = pieza(new THREE.TorusGeometry(.055, .014, 6, 16, Math.PI), negro, .363, -.13, 0, testa); boca.rotation.set(Math.PI, Math.PI / 2, 0, 'YXZ');
 // auriculares
-pieza(new THREE.TorusGeometry(.43, .04, 8, 32, Math.PI), oscuro, -.04, .01, 0, testa).rotation.y = Math.PI / 2;
+pieza(new THREE.TorusGeometry(.52, .04, 8, 32, Math.PI), oscuro, -.04, .01, 0, testa).rotation.y = Math.PI / 2;
 for (const l of [-1, 1]) {
-  pieza(new THREE.CylinderGeometry(.13, .13, .11, 24), oscuro, -.04, -.01, l * .42, testa).rotation.x = Math.PI / 2;
-  pieza(new THREE.CylinderGeometry(.065, .065, .13, 20), luz(0xf5b700), -.04, -.01, l * .425, testa).rotation.x = Math.PI / 2;
+  pieza(new THREE.CylinderGeometry(.13, .13, .11, 24), oscuro, -.04, -.01, l * .5, testa).rotation.x = Math.PI / 2;
+  pieza(new THREE.CylinderGeometry(.065, .065, .13, 20), luz(0xf5b700), -.04, -.01, l * .505, testa).rotation.x = Math.PI / 2;
 }
 // mochila, o la compu cuando se sienta
 const mochila = articulacion(-.3, .68, 0);
