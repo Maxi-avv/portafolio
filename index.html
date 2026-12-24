@@ -24,11 +24,11 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .06
 header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem clamp(1.25rem, 5vw, 5rem); font-weight: 600; }
 header.solido { background: var(--noche); color: #fff !important; }
 header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-nav { display: flex; gap: clamp(1rem, 2vw, 2rem); }
-nav a { border-bottom: 2px solid transparent; }
-nav a:hover, nav a[aria-current] { border-color: currentColor; }
+header nav { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+header nav a { border-bottom: 2px solid transparent; }
+header nav a:hover, nav a[aria-current] { border-color: currentColor; }
 
-.viaje { position: relative; height: 800vh; }
+.viaje { position: relative; height: 560vh; }
 .parada { position: absolute; }
 .escena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 1700px; touch-action: pan-y; }
 .escena::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55vmax 45vmax at 70% 45%, #ffffff3d, #0000); }
@@ -43,11 +43,6 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 .boton { min-height: 48px; padding: 0 1.3rem; font: inherit; font-weight: 700; color: var(--tinta); background: #fff; border: 0; border-radius: 8px; cursor: pointer; transition: transform .15s; }
 .boton:active { transform: scale(.96); }
 .boton:disabled { cursor: default; opacity: .75; }
-.meses { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
-.meses button { min-height: 58px; padding: .3rem .7rem; font: 500 .95rem/1.3 "DM Mono", ui-monospace, monospace; text-align: left; color: #fff; background: none; border: 2px solid var(--amarillo); border-radius: 8px; cursor: pointer; }
-.meses button[aria-pressed="true"] { color: var(--tinta); background: #fff; border-color: #fff; }
-.meses span { display: block; }
-.deuda { font-size: clamp(1.35rem, 2.1vw, 2.1rem) !important; font-weight: 700; font-stretch: 110%; line-height: 1.15; min-height: 1.15em; font-variant-numeric: tabular-nums; }
 .correo { font-size: clamp(1.25rem, 2.5vw, 2.5rem); font-weight: 700; }
 
 /* ---------- Celular: planos HTML en 3D ---------- */
@@ -97,14 +92,6 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 .globo.yo { align-self: flex-end; background: #d9fdd3; border-radius: 10px 3px 10px 10px; }
 @keyframes globo { from { opacity: 0; transform: translateY(14px); } }
 
-#c-logica { padding: 34px 20px; background: #10151fF5; color: #d6deeb; }
-#c-logica pre { margin: 0; font: 11px/1.62 "DM Mono", ui-monospace, monospace; }
-#c-logica i { font-style: normal; color: #7fa6ff; }
-#c-logica .cuenta { margin-top: 16px; padding-top: 10px; border-top: 1px solid #ffffff33; }
-#c-logica .cuenta div { display: flex; justify-content: space-between; line-height: 1.8; }
-#c-logica .debe { color: var(--amarillo); }
-#c-logica .cuenta .total { margin-top: 6px; font-size: 16px; color: #fff; }
-
 #c-datos { padding: 30px 16px; background: #16284af5; color: #fff; }
 .tabla { margin-bottom: 13px; border: 1px solid #ffffff80; border-radius: 8px; overflow: hidden; font: 11.5px/1.65 "DM Mono", monospace; }
 .tabla strong { display: block; padding: 5px 10px; font-weight: 500; font-size: 12px; color: var(--noche); background: #fff; }
@@ -113,12 +100,10 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 .tabla .nueva { background: var(--amarillo); color: #000; }
 
 @media (max-width: 52rem) {
-  header > a { font-size: 1rem; } nav { gap: .9rem; font-size: .9rem; } nav a:first-child, nav a:nth-child(3) { display: none; }
+  header > a { font-size: 1rem; } header nav { gap: .9rem; font-size: .9rem; } header nav a:first-child, header nav a:nth-child(3) { display: none; }
   .panel { top: auto; bottom: max(1.5rem, env(safe-area-inset-bottom)); width: auto; right: 1.25rem; transform: none; gap: .8rem; }
   .panel p { font-size: 1.05rem; line-height: 1.4; }
   .panel .hecho { font-size: 1rem; }
-  .panel .meses { width: 100%; gap: .3rem; }
-  .meses button { min-height: 48px; padding: .15rem .35rem; font-size: .8rem; }
 }
 /* ---------- Después del celular: más trabajos ---------- */
 .hoja { padding: clamp(5.5rem, 10vw, 8rem) clamp(1.25rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem); }
@@ -165,8 +150,36 @@ summary::before { content: "+"; } details[open] summary::before { content: "−"
 .captura { margin: 0; max-width: 32rem; }
 .captura button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 700; color: #fff; background: var(--noche); border: 2px solid var(--noche); border-radius: 8px; cursor: pointer; }
 .captura button[aria-pressed=false] { color: var(--noche); background: transparent; }
+/* ---------- Portada: quién soy y todo lo que hice ---------- */
+.portada { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 4rem; align-content: center; align-items: center; padding: 5.5rem clamp(1.25rem, 5vw, 5rem) 2.5rem; }
+.portada p { max-width: 34ch; margin-top: 1.4rem; font-size: clamp(1.15rem, 1.6vw, 1.5rem); }
+.portada ul { margin: .8rem 0 0; padding: 0; list-style: none; }
+.portada a { text-decoration: none; }
+.portada li a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; border-bottom: 1px solid #ffffff2b; font-weight: 600; }
+.portada li a:hover > span:first-child { text-decoration: underline; }
+.portada .sello:not(.proa, .uni) { background: #ffffff1f; }
+.destacado { display: flex; align-items: center; gap: 1.1rem; padding: 1.2rem 1.3rem; color: var(--tinta); background: var(--hueso); border-radius: 16px; transition: transform .15s; }
+.destacado:hover { transform: translateY(-3px); }
+.destacado svg { flex: none; width: 58px; height: 58px; border-radius: 13px; background: var(--noche); }
+.destacado b { display: block; font-size: 1.6rem; font-stretch: 118%; }
+.trabajos li, .vitrina { scroll-margin-top: 4.5rem; }
+@media (max-width: 52rem) { .portada { grid-template-columns: minmax(0, 1fr); align-content: start; } }
+/* ---------- La cueva ---------- */
+.portada { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(70vmax 55vmax at 30% 42%, #1d4563, #112640 55%, #0b1626); }
+.portada > :is(div:not(.motas), nav) { position: relative; z-index: 2; }
+.roca { position: absolute; left: 0; width: 100%; height: clamp(70px, 14vh, 160px); z-index: -1; pointer-events: none; }
+.techo { top: 0; } .techo path { fill: #070e1a; } .suelo { bottom: -1px; }
+.motas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.motas i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #bfe4ff; box-shadow: 0 0 8px 2px #7cc4ff88; opacity: 0; animation: subir linear infinite; }
+@keyframes subir { from { transform: translate(0, 40px); opacity: 0; } 30%, 70% { opacity: .8; } to { transform: translate(26px, -150px); opacity: 0; } }
+.luciernaga { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; z-index: 3; pointer-events: none; }
+.alas { animation: aleteo .16s ease-in-out infinite alternate; transform-origin: 0 -8px; }
+@keyframes aleteo { to { transform: scaleY(.45); } }
+.contacto { background: radial-gradient(60vmax 40vmax at 25% 100%, #1d4563, #0b1626 70%); }
+.banco { width: 160px; max-width: 100%; filter: drop-shadow(0 0 10px #7cc4ff88); }
+@media (prefers-reduced-motion: reduce) { .motas i, .alas { animation: none; } .motas i { opacity: .5; } }
 /* Sin JavaScript: todo el texto queda en una sola columna */
-html:not(.js) :is(.celular, .meses, .deuda, .boton) { display: none; }
+html:not(.js) :is(.celular, button.boton) { display: none; }
 html:not(.js) :is(.viaje, .escena) { height: auto; }
 html:not(.js) .escena { position: static; }
 html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; transform: none; color: #fff; }
@@ -189,6 +202,36 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
   </nav>
 </header>
 
+<section class="portada" id="inicio">
+  <svg class="roca techo" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1626" d="M0 0H1200V40L1150 52 1128 128 1108 56 1040 44 990 70 972 150 950 66 860 38 790 58 770 96 752 52 640 30 560 48 540 82 522 44 420 34 360 62 338 140 316 58 220 40 150 66 134 104 116 56 0 46Z"/></svg>
+  <svg class="roca suelo" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#12263d" d="M0 160V96C90 60 160 118 260 100S420 52 540 92s230 30 320-6 220-22 340 18v56Z"/><path fill="#070e1a" d="M0 160v-34c120-34 190 14 320 6s200-46 340-12 260 26 360-4 130-6 180 10v34Z"/></svg>
+  <div class="motas" aria-hidden="true"></div>
+  <svg class="luciernaga" viewBox="-60 -60 120 120" aria-hidden="true">
+    <circle r="58" fill="url(#halo)"/>
+    <g class="alas" fill="#cfe6ff" opacity=".55"><ellipse cx="-9" cy="-11" rx="11" ry="5.5" transform="rotate(32 -9 -11)"/><ellipse cx="9" cy="-11" rx="11" ry="5.5" transform="rotate(-32 9 -11)"/></g>
+    <ellipse cy="6" rx="6" ry="9" fill="#ffd879"/><circle cy="-5" r="5" fill="#1c2a44"/>
+    <path d="M-2 -9Q-6 -18 -11 -17M2 -9Q6 -18 11 -17" fill="none" stroke="#9fb6d8" stroke-width="1.3" stroke-linecap="round"/>
+    <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffd879" stop-opacity=".45"/><stop offset=".45" stop-color="#ffd879" stop-opacity=".12"/><stop offset="1" stop-color="#ffd879" stop-opacity="0"/></radialGradient></defs>
+  </svg>
+  <div>
+    <h1>Maximo Alvarado</h1>
+    <p>Programador de Río Cuarto. Pasé por ProA y estudio en la universidad. Hago cosas que se puedan usar.</p>
+  </div>
+  <nav aria-label="Mis trabajos">
+    <a class="destacado" href="#maxorden"><svg><use href="#logo"/></svg><span><b>MaxOrden</b>Sistema para gimnasios. Mi proyecto principal.</span></a>
+    <ul>
+      <li><a href="#scoutme"><span>ScoutMe</span><span class="sello ">Proyecto</span></a></li>
+      <li><a href="#detector"><span>Detector de imágenes falsas</span><span class="sello ">En equipo</span></a></li>
+      <li><a href="#pasantia"><span>Scraping</span><span class="sello ">Pasantía</span></a></li>
+      <li><a href="#kgram"><span>KGram Stories</span><span class="sello uni">Universidad</span></a></li>
+      <li><a href="#racionales"><span>Calculadora de racionales</span><span class="sello uni">Universidad</span></a></li>
+      <li><a href="#tienda"><span>Tienda con carrito</span><span class="sello proa">ProA</span></a></li>
+      <li><a href="#clima"><span>Registro del clima</span><span class="sello proa">ProA</span></a></li>
+      <li><a href="#nombres"><span>Compatibilidad de nombres</span><span class="sello proa">ProA</span></a></li>
+    </ul>
+  </nav>
+</section>
+
 <main class="viaje">
   <div class="escena">
     <div class="celular" aria-hidden="true">
@@ -200,28 +243,6 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
         <div class="tabla"><strong>clientes</strong><div class="cols"><span>id</span><span>gym_id</span><span>nombre</span><span>plan_id</span></div><div><span>27</span><span>1</span><span>Ana</span><span>3</span></div></div>
         <div class="tabla"><strong>plan_precios</strong><div class="cols"><span>plan_id</span><span>mes</span><span>anio</span><span>valor</span></div><div><span>3</span><span>8</span><span>2026</span><span>30000</span></div><div><span>3</span><span>11</span><span>2026</span><span>34000</span></div></div>
         <div class="tabla"><strong>pagos</strong><div class="cols"><span>mes</span><span>anio</span><span>monto</span><span>is_voided</span></div><section id="filas"></section></div>
-      </div>
-
-      <div class="pieza capa" id="c-logica">
-<pre><i>while</i> (anio, mes) &lt;= (anio_actual,
-                      mes_actual):
-
-    <i>if</i> (anio, mes) <i>not in</i> \
-            meses_pagados \
-            <i>and not</i> en_pausa:
-        periodos.append({
-            'mes': mes,
-            'anio': anio
-        })
-
-    mes += 1
-
-    <i>if</i> mes > 12:
-        mes = 1
-        anio += 1
-
-<i>return</i> periodos</pre>
-        <div class="cuenta mono"></div>
       </div>
 
       <div class="pieza capa" id="c-bot"><div class="cabeza">MaxOrden</div><div class="chat"></div></div>
@@ -244,13 +265,8 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
     </div>
 
     <section class="panel" data-tono="claro">
-      <h1>Maximo Alvarado</h1>
-      <p>Programador de Río Cuarto. Pasé por ProA, estudio en la universidad y hago MaxOrden, un sistema para gimnasios.</p>
-      <p class="hecho">Bajá y te lo desarmo.</p>
-    </section>
-    <section class="panel" data-tono="claro">
-      <h2>Esto es MaxOrden</h2>
-      <p>Cuotas, deudas y asistencia de un gimnasio, sin planillas. Por fuera se ve una pantalla. Por dentro son cuatro capas.</p>
+      <h2>MaxOrden</h2>
+      <p>Cuotas, deudas y asistencia de un gimnasio, sin planillas. Es mi proyecto principal. Por fuera se ve una pantalla; bajá y lo desarmo en capas.</p>
     </section>
     <section class="panel" data-tono="oscuro">
       <h2>La pantalla</h2>
@@ -263,22 +279,15 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <button class="boton" type="button" id="pagar">Registrar el pago de Ana</button>
       <p class="hecho">Python y Twilio.</p>
     </section>
-    <section class="panel" data-tono="claro">
-      <h2>La lógica</h2>
-      <p>¿Cuánto debe cada uno? Se cuenta desde el mes siguiente al alta, con el precio de cada mes. Tocá los meses.</p>
-      <div class="meses" role="group" aria-label="Meses pagados por Ana"></div>
-      <p class="deuda" role="status"></p>
-      <p class="hecho">Python con Flask, con más de 600 pruebas automáticas en el proyecto.</p>
-    </section>
     <section class="panel" data-tono="oscuro">
       <h2>Los datos</h2>
       <p>Cada pago queda unido a un socio y a su gimnasio. Si se anula, se marca como anulado, pero no se borra.</p>
-      <p class="hecho">PostgreSQL y SQLAlchemy. Los datos que ves acá son de ejemplo.</p>
+      <p class="hecho">PostgreSQL y SQLAlchemy, con Python y Flask. Los datos que ves acá son de ejemplo.</p>
     </section>
     <section class="panel" data-tono="claro">
       <h2>Todo junto</h2>
       <p>También tiene check-in con QR, portal del socio, cobro con Mercado Pago y avisos por WhatsApp.</p>
-      <p class="hecho">Gratis hasta 15 socios activos.</p>
+      <p class="hecho">Más de 600 pruebas automáticas. Gratis hasta 15 socios activos.</p>
       <a class="boton" href="https://maxorden.com.ar" target="_blank" rel="noopener">Abrir MaxOrden</a>
     </section>
   </div>
@@ -287,7 +296,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
 <section class="hoja clara" id="proyectos">
   <h2>Otros proyectos</h2>
   <ul class="trabajos">
-    <li>
+    <li id="scoutme">
       <h3>ScoutMe</h3>
       <div><p>Una plataforma que conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.</p><small>Un proyecto de 2025. Python, Flask, SQLite y Bootstrap.</small>
         <details><summary>Ver capturas</summary>
@@ -298,11 +307,11 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
         </details>
       </div>
     </li>
-    <li>
+    <li id="detector">
       <h3>Detector de imágenes falsas</h3>
       <div><p>Un programa que usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.</p><small>Python y Transformers. Hecho en equipo.</small></div>
     </li>
-    <li>
+    <li id="pasantia">
       <h3>Pasantía</h3>
       <div><p>Hice scraping: programas que juntan datos de páginas web de forma automática.</p></div>
     </li>
@@ -312,7 +321,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
 <section class="hoja clara" id="aula">
   <h2>Del aula</h2>
   <p>Trabajos del colegio y de la universidad. Son ejercicios, no productos. Probalos acá mismo.</p>
-  <article class="vitrina">
+  <article class="vitrina" id="kgram">
     <div><span class="sello uni">Universidad</span><h3>KGram Stories</h3><p>Aprende de un texto y adivina la palabra que sigue. Escribí el comienzo y dejalo continuar.</p><small>Java y JUnit. Introducción a los Algoritmos, UNRC. Acá corre la misma lógica, pasada a JavaScript.</small></div>
     <div class="demo">
       <label>Texto del que aprende<textarea id="kg-texto" rows="3">el programa lee un texto y aprende qué palabra suele venir después. el programa lee mucho y aprende rápido. después escribe una frase nueva palabra por palabra.</textarea></label>
@@ -321,7 +330,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <p class="salida" id="kg-salida" aria-live="polite"></p><small id="kg-como"></small>
     </div>
   </article>
-  <article class="vitrina">
+  <article class="vitrina" id="racionales">
     <div><span class="sello uni">Universidad</span><h3>Calculadora de racionales</h3><p>Opera con fracciones usando una pila doblemente enlazada hecha a mano. El operador va adelante y 1R2 significa un medio.</p><small>Java. Avanzá paso a paso y mirá la pila.</small></div>
     <div class="demo">
       <label>Expresión<input id="ra-exp" value="* + 1R2 2R3 6" autocomplete="off"></label>
@@ -330,7 +339,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <p class="salida" id="ra-salida" aria-live="polite"></p>
     </div>
   </article>
-  <article class="vitrina">
+  <article class="vitrina" id="tienda">
     <div><span class="sello proa">ProA</span><h3>Tienda con carrito</h3><p>Una tienda inspirada en Hollow Knight: stock, carrito y total.</p><small>Python y Tkinter. Trabajo final de Programación IV.</small></div>
     <div class="demo">
       <ul class="filas" id="ti-productos"></ul>
@@ -340,7 +349,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <div class="fichas"><button type="button" class="suave" id="ti-vaciar">Vaciar carrito</button></div>
     </div>
   </article>
-  <article class="vitrina">
+  <article class="vitrina" id="clima">
     <div><span class="sello proa">ProA</span><h3>Registro del clima</h3><p>Con los datos del día dice qué tipo de clima hace y da consejos.</p><small>Python, 6.º año.</small></div>
     <div class="demo">
       <label>Temperatura: <output id="o-temp"></output> °C<input type="range" id="temp" min="-10" max="45" value="28"></label>
@@ -349,7 +358,7 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <p class="salida" id="cl-tipo"></p><ul id="cl-consejos" aria-live="polite"></ul>
     </div>
   </article>
-  <article class="vitrina">
+  <article class="vitrina" id="nombres">
     <div><span class="sello proa">ProA</span><h3>Compatibilidad de nombres</h3><p>Cuenta las letras de dos nombres y las va sumando de las puntas hacia el centro hasta llegar a un porcentaje.</p><small>Python.</small></div>
     <form class="demo" id="co-form">
       <label>Primer nombre<input id="co-1" maxlength="20" required></label>
@@ -361,8 +370,9 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
 </section>
 
 <footer class="hoja contacto" id="contacto">
-  <h2>¿Armamos la próxima?</h2>
-  <p>Busco proyectos que alguien use de verdad.</p>
+  <svg class="banco" viewBox="0 0 160 80" aria-hidden="true"><g fill="none" stroke="#8fa9cc" stroke-width="4" stroke-linecap="round"><path d="M22 44H138M22 52H138M34 52v22M126 52v22"/><path d="M30 44V22M130 44V22M30 22C50 6 66 30 80 14c14 16 30-8 50 8"/></g></svg>
+  <h2>Sentate un rato</h2>
+  <p>Y si querés que armemos algo, escribime. Busco proyectos que alguien use de verdad.</p>
   <a class="correo" href="mailto:maxmes1119@gmail.com">maxmes1119@gmail.com</a>
   <p><a href="https://github.com/Maxi-avv">GitHub</a></p>
 </footer>
@@ -395,13 +405,6 @@ const totalDe = periodos => periodos.reduce((t, m) => t + CUOTAS[m], 0);
 
 function pintar(nuevo) {
   const debe = periodosAdeudados(ALTA, HOY, pagados), total = totalDe(debe);
-  $('.meses').querySelectorAll('button').forEach(b => {
-    const si = pagados.has(+b.dataset.mes);
-    b.setAttribute('aria-pressed', si);
-    b.lastElementChild.textContent = si ? 'pagado' : 'debe';
-  });
-  $('.deuda').textContent = debe.length ? `Ana debe ${debe.length} ${debe.length === 1 ? 'mes' : 'meses'}: ${pesos(total)}` : 'Ana está al día';
-  $('.cuenta').innerHTML = Object.keys(NOMBRES).map(m => `<div class="${pagados.has(+m) ? '' : 'debe'}"><span>${NOMBRES[m]}</span><span>${pagados.has(+m) ? 'pagado' : pesos(CUOTAS[m])}</span></div>`).join('') + `<div class="total"><span>Total</span><span>${pesos(total)}</span></div>`;
   $('#filas').innerHTML = [...pagados].sort((a, b) => a - b).map(m => `<div class="${m === nuevo ? 'nueva' : ''}"><span>${m}</span><span>2026</span><span>${CUOTAS[m]}</span><span>false</span></div>`).join('');
   // Números de la demo de MaxOrden: 110 socios activos, 94 con diciembre pago antes de Ana
   const pagoDic = pagados.has(12), alDia = 94 + (pagoDic ? 1 : 0);
@@ -417,18 +420,8 @@ function pintar(nuevo) {
   $('#v-pagos').innerHTML = ultimos.slice(0, 3).map(([n, v]) => `<div class="fila"><span>${n}</span><b>+${pesos(v)}</b></div>`).join('');
 }
 
-$('.meses').innerHTML = Object.keys(NOMBRES).map(m => `<button type="button" data-mes="${m}"><span>${NOMBRES[m].slice(0, 3)}</span><span></span></button>`).join('');
-$('.meses').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const m = +b.dataset.mes, pago = !pagados.has(m);
-  pago ? pagados.add(m) : pagados.delete(m);
-  pintar(pago ? m : undefined);
-  latir();
-});
-
 function latir() {
-  ['#c-bot', '#c-logica', '#c-datos', '#c-pantalla'].forEach((id, i) => setTimeout(() => {
+  ['#c-bot', '#c-datos', '#c-pantalla'].forEach((id, i) => setTimeout(() => {
     const el = $(id);
     el.classList.remove('pulso'); void el.offsetWidth; el.classList.add('pulso');
   }, i * 130));
@@ -473,27 +466,26 @@ const cel = $('.celular'), escena = $('.escena'), brillo = $('.brillo');
 // El grosor son láminas apiladas entre el dorso y la pantalla
 const laminas = Array.from({ length: 7 }, () => { const d = document.createElement('div'); d.className = 'pieza caja'; cel.append(d); return d; });
 const dorso = $('.dorso'), sombra = $('.sombra');
-const capas = ['#c-pantalla', '#c-bot', '#c-logica', '#c-datos'].map($);
+const capas = ['#c-pantalla', '#c-bot', '#c-datos'].map($);
 
 /* Una pose por parada: giro x, y, z, escala, corrimiento x, y;
    por capa: z, x, y, opacidad; y al final la z del chasis. */
-const CERRADO = [13, 0, 0, 1, 5, 0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0];
+const CERRADO = [13, 0, 0, 1, 5, 0, 0, 0, 4, 0, 0, 0, 0];
 const IDA = [560, -200, -160, 0];  // capa ya vista: pasa de largo junto a la cámara
-const lectura = [22, -16, 24, -20];
-const activa = i => [4, lectura[i], 0, .9, 0, 14, ...capas.flatMap((_, c) => c < i ? IDA : [110 - (c - i) * 150, 0, 0, 1]), 110 - (4 - i) * 150];
+const lectura = [22, -16, -20];
+const activa = i => [4, lectura[i], 0, .9, 0, 14, ...capas.flatMap((_, c) => c < i ? IDA : [110 - (c - i) * 150, 0, 0, 1]), 110 - (3 - i) * 150];
 const POSES = [
-  [8, -28, 4, .97, 0, 10, ...CERRADO],
-  [57, 0, -40, .66, -50, 10, 310, 0, 0, 1, 155, 0, 0, 1, 0, 0, 0, 1, -155, 0, 0, 1, -310],
-  activa(0), activa(1), activa(2), activa(3),
+  [57, 0, -40, .7, -50, 10, 230, 0, 0, 1, 75, 0, 0, 1, -80, 0, 0, 1, -235],
+  activa(0), activa(1), activa(2),
   [6, 336, -4, .96, 0, 0, ...CERRADO],
 ];
-const FONDOS = [[15, 27, 51], [9, 14, 27], [226, 228, 222], [7, 70, 60], [28, 37, 58], [245, 183, 0], [13, 104, 70]];
+const FONDOS = [[28, 37, 58], [226, 228, 222], [7, 70, 60], [245, 183, 0], [13, 104, 70]];
 const paneles = [...document.querySelectorAll('.panel')];
-const enlaces = [...document.querySelectorAll('nav a')];
+const enlaces = [...document.querySelectorAll('header nav a')];
 const ULTIMA = POSES.length - 1;
 
 // Paradas para los enlaces del menú: anclas comunes dentro del recorrido
-['inicio', 'maxorden', 'pantalla', 'bot', 'logica', 'datos', 'todo'].forEach((id, i) => {
+['maxorden', 'pantalla', 'bot', 'datos', 'todo'].forEach((id, i) => {
   const a = document.createElement('span');
   a.id = id; a.className = 'parada'; a.style.top = `calc(${i / ULTIMA} * (100% - 100svh))`;
   $('.viaje').prepend(a);
@@ -501,7 +493,7 @@ const ULTIMA = POSES.length - 1;
 
 const suave = t => t * t * (3 - 2 * t);
 const mezclar = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-let antes = performance.now(), pos = quieto ? 0 : 1, giro = 0, giroX = 0, arrastre = null, actual = -1;
+let antes = performance.now(), pos = 0, giro = 0, giroX = 0, arrastre = null, actual = -1;
 const raton = { x: 0, y: 0, sx: 0, sy: 0 };
 
 function destino() {
@@ -510,10 +502,12 @@ function destino() {
 }
 
 function cuadro(ahora = 0) {
-  const fin = $('.viaje').offsetHeight;
-  $('header').classList.toggle('solido', scrollY > fin - innerHeight * .5);
+  const v = $('.viaje'), ini = v.offsetTop, fin = ini + v.offsetHeight;
+  const fuera = scrollY < ini - 60 || scrollY > fin - innerHeight * .5;
+  $('header').classList.toggle('solido', fuera && scrollY > 40);
+  enlaces[0].toggleAttribute('aria-current', !fuera);
   // Con el celular fuera de la vista no hay nada que dibujar
-  if (scrollY > fin) { antes = ahora; if (!quieto) requestAnimationFrame(cuadro); return; }
+  if (scrollY > fin || scrollY + innerHeight < ini) { antes = ahora; if (!quieto) requestAnimationFrame(cuadro); return; }
   const paso = ms => 1 - Math.exp(-Math.min(100, Math.max(0, ahora - antes)) / ms);
   const k = paso(170), kr = paso(220);
   antes = ahora;
@@ -537,7 +531,7 @@ function cuadro(ahora = 0) {
     c.style.opacity = o;
     c.style.visibility = o < .01 ? 'hidden' : 'visible';
   });
-  const z = p[22];
+  const z = p[18];
   laminas.forEach((l, n) => l.style.transform = `translateZ(${z - 9 + n * 3}px)`);
   dorso.style.transform = `translateZ(${z - 11}px) rotateY(180deg)`;
   sombra.style.transform = `translate3d(20px, 70px, ${z - 60}px)`;
@@ -554,7 +548,6 @@ function cuadro(ahora = 0) {
   if (cerca !== actual) {
     actual = cerca;
     $('header').style.color = paneles[cerca].dataset.tono === 'oscuro' ? '#0d1117' : '#fff';
-    cerca ? enlaces[0].setAttribute('aria-current', 'true') : enlaces[0].removeAttribute('aria-current');
   }
   if (!quieto) requestAnimationFrame(cuadro);
 }
@@ -705,6 +698,29 @@ $('#co-form').addEventListener('submit', e => {
   $('#co-pasos').textContent = r.pasos.map(p => p.join(' ')).join('  /  ');
 });
 
+/* ---------- Cueva: motas y luciérnaga ---------- */
+for (let i = 0; i < 26; i++) {
+  const m = document.createElement('i');
+  m.style.cssText = `left:${(i * 37) % 100}%;top:${20 + (i * 53) % 75}%;animation-duration:${6 + i % 7}s;animation-delay:-${i % 9}s`;
+  $('.motas').append(m);
+}
+const portada = $('.portada'), bicho = $('.luciernaga');
+let meta = null, vuela = null, cuadroBicho = 0;
+// Sin cursor encima ronda arriba del nombre
+const reposo = () => ({ x: portada.clientWidth * (innerWidth <= 832 ? .82 : .4), y: innerWidth <= 832 ? 110 : portada.clientHeight * .24 });
+function volar(ahora) {
+  const d = meta || reposo();
+  vuela ??= d;
+  vuela = { x: vuela.x + (d.x - vuela.x) * .06, y: vuela.y + (d.y - vuela.y) * .06 };
+  bicho.style.transform = `translate(${vuela.x + Math.sin(ahora / 700) * 14}px, ${vuela.y + Math.sin(ahora / 430) * 9}px)`;
+  cuadroBicho = requestAnimationFrame(volar);
+}
+portada.addEventListener('pointermove', e => { const c = portada.getBoundingClientRect(); meta = { x: e.clientX - c.left + 34, y: e.clientY - c.top - 30 }; });
+portada.addEventListener('pointerleave', () => meta = null);
+if (quieto) { const d = reposo(); bicho.style.transform = `translate(${d.x}px, ${d.y}px)`; }
+// Solo vuela mientras la portada está a la vista
+else new IntersectionObserver(([v]) => { cancelAnimationFrame(cuadroBicho); if (v.isIntersecting) cuadroBicho = requestAnimationFrame(volar); }).observe(portada);
+
 // Autoprueba: abrir index.html?test y mirar la consola
 if (location.search === '?test') {
   const p = (alta, hoy, pagos) => periodosAdeudados(alta, hoy, new Set(pagos)).join();
@@ -718,7 +734,7 @@ if (location.search === '?test') {
   console.assert(resolver('- 1R2 2R3').at(-1).pila[0] === '-1R6' && resolver('/ 1 -2').at(-1).pila[0] === '-1R2', 'resta y división negativa');
   console.assert(predecir(['a', 'b', 'c', 'a', 'b', 'd', 'a', 'b', 'd'], ['a', 'b']).palabra === 'd', 'elige la más frecuente');
   console.assert(compatibilidad('ana', 'leo').porcentaje === 43, 'compatibilidad');
-  console.assert(POSES.every(x => x.length === 23), 'poses completas');
+  console.assert(POSES.every(x => x.length === 19), 'poses completas');
   console.log('Autoprueba terminada');
 }
 </script>
