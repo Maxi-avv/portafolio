@@ -583,8 +583,8 @@ const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 // el personaje: un bicho vagabundo propio, con máscara, antenas de polilla, capa y farol (mira hacia +x)
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
 cuerpo.scale.setScalar(1.35);
-const hueso = new THREE.MeshStandardMaterial({ color: 0xf6efdd, emissive: 0x3a362c, roughness: .8 });
-const tinta = roca(0x141a2e), manto = roca(0x8e2f45); manto.side = THREE.DoubleSide; manto.flatShading = false;
+const hueso = new THREE.MeshStandardMaterial({ color: 0xfff0d6, emissive: 0x4a3c28, roughness: .8 });
+const tinta = roca(0x141a2e), manto = roca(0xe0564a); manto.side = THREE.DoubleSide; manto.flatShading = false;
 const vacio = luz(0x05070d);
 const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
 const esfera = new THREE.SphereGeometry(1, 24, 18);
@@ -607,18 +607,27 @@ pieza(new THREE.TorusGeometry(.2, .065, 8, 24), manto, -.02, .9, 0).rotation.x =
 const careta = new THREE.SphereGeometry(.4, 30, 22), q = careta.attributes.position;
 for (let i = 0; i < q.count; i++) {
   const y = q.getY(i), t = Math.max(0, -y / .4);
-  q.setXYZ(i, q.getX(i) * (1 - t * .35), y * (1 + t * .28), q.getZ(i) * (1 - t * .55));
+  q.setXYZ(i, q.getX(i) * (1 - t * .1), y * (1 - t * .04), q.getZ(i) * (1 - t * .12));
 }
 careta.computeVertexNormals();
 const testa = articulacion(.03, 1.28, 0);
 elipse(tinta, -.09, .02, 0, .34, .37, .37, testa);
 pieza(careta, hueso, .05, 0, 0, testa).scale.x = .9;
+// ojos redondos con brillo, cachetes y sonrisa
 const ojos = [-1, 1].map(l => {
-  const o = articulacion(.38, .02, l * .15, testa); o.rotation.x = -l * .28; o.rotation.y = l * .36;
-  elipse(vacio, 0, 0, 0, .055, .17, .1, o);
+  const o = articulacion(.385, 0, l * .145, testa); o.rotation.y = l * .38;
+  elipse(vacio, 0, 0, 0, .05, .11, .09, o);
+  elipse(luz(0xffffff), .045, .045, -.025, .016, .036, .03, o);
+  elipse(luz(0xffffff), .048, -.035, .028, .01, .017, .015, o);
   return o;
 });
-pieza(new THREE.OctahedronGeometry(.055), luz(0xffc14d), .34, .27, 0, testa).scale.y = 1.6;   // gema en la frente
+const arco = new THREE.TorusGeometry(.075, .019, 8, 18, Math.PI);   // ojos felices, cuando descansa
+const felices = [-1, 1].map(l => {
+  const o = pieza(arco, vacio, .4, -.02, l * .145, testa); o.rotation.y = Math.PI / 2 + l * .38; return o;
+});
+for (const l of [-1, 1]) elipse(luz(0xff9c94), .33, -.13, l * .25, .03, .045, .075, testa).rotation.y = l * .6;
+const boca = pieza(new THREE.TorusGeometry(.05, .013, 6, 14, Math.PI), vacio, .385, -.14, 0, testa); boca.rotation.set(Math.PI, Math.PI / 2, 0, 'YXZ');
+pieza(new THREE.OctahedronGeometry(.05), luz(0xffc14d), .34, .25, 0, testa).scale.y = 1.6;   // gema en la frente
 // antenas de polilla: un tallo que se arquea y cae, con plumas
 const antenas = [-1, 1].map(l => {
   const a = articulacion(-.02, .32, l * .15, testa);
@@ -628,6 +637,7 @@ const antenas = [-1, 1].map(l => {
     const t = i / 9, c = curva.getPoint(t), pluma = elipse(hueso, c.x, c.y - .02, c.z, .028, .1 - t * .045, .028, a);
     pluma.rotation.set(l * (.5 + t), 0, .7);
   }
+  elipse(luz(0xffd879), -.3, .36, l * .52, .07, .07, .07, a); brillo(0xffd879, .55, a, -.3, .36, l * .52);
   return a;
 });
 // brazos; el derecho lleva el farol
@@ -812,7 +822,8 @@ function paso(ms) {
   testa.rotation.z = sentado ? .45 : .28;   // cara hacia arriba: la cámara mira desde lo alto
   baston.rotation.x = sentado ? 1.1 : .6;   // el farol hacia afuera, que no cruce la cara
   antenas.forEach((a, n) => a.rotation.z = Math.sin(vuelo * (anda ? 12 : 2) + n) * .08 + (anda ? .16 : 0));
-  ojos.forEach(o => o.scale.y = !quieto && t % 3.7 < .13 ? .14 : 1);
+  ojos.forEach(o => { o.visible = !sentado; o.scale.y = !quieto && t % 3.7 < .13 ? .14 : 1; });
+  felices.forEach(o => o.visible = sentado);
   if (!quieto) {
     rastro.copyWithin(3, 0, -3);
     rastro.set(anda ? [p.x - Math.cos(rumbo) * .4 + Math.sin(t * 31) * .15, .18, p.z + Math.sin(rumbo) * .4 + Math.cos(t * 27) * .15] : [0, -9, 0], 0);
