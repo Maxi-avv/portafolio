@@ -580,83 +580,72 @@ const cristales = ESTELAS.map(e => {
 });
 const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 
-// el personaje: un bicho vagabundo propio, con máscara, antenas de polilla, capa y farol (mira hacia +x)
+// el personaje: un programador en miniatura (mira hacia +x)
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
-cuerpo.scale.setScalar(1.35);
-const hueso = new THREE.MeshStandardMaterial({ color: 0xfff0d6, emissive: 0x4a3c28, roughness: .8 });
-const tinta = roca(0x141a2e), manto = roca(0xe0564a); manto.side = THREE.DoubleSide; manto.flatShading = false;
-const vacio = luz(0x05070d);
+cuerpo.scale.setScalar(1.3);
+const suave = color => new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: new THREE.Color(color).multiplyScalar(.18) });
+const piel = suave(0xf2c29b), pelo = suave(0x4a2f22), buzo = suave(0x1fb58f), jean = suave(0x2e4a7d), suela = suave(0xf2f5ff), oscuro = suave(0x1c2238);
+const negro = luz(0x141022);
 const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
 const esfera = new THREE.SphereGeometry(1, 24, 18);
-const elipse = (mat, x, y, z, sx, sy, sz, padre) => { const m = pieza(esfera, mat, x, y, z, padre); m.scale.set(sx, sy, sz); return m; };
+const elipse = (mat, x, y, z, sx, sy, sz, padre = cuerpo) => { const m = pieza(esfera, mat, x, y, z, padre); m.scale.set(sx, sy, sz); return m; };
 const articulacion = (x, y, z, padre = cuerpo) => { const a = new THREE.Group(); a.position.set(x, y, z); padre.add(a); return a; };
+const capsula = (r, largo) => new THREE.CapsuleGeometry(r, largo, 5, 12);
 const piernas = [-1, 1].map(l => {
-  const a = articulacion(0, .36, l * .13);
-  pieza(new THREE.CapsuleGeometry(.06, .18, 4, 8), tinta, 0, -.16, 0, a);
-  elipse(tinta, .05, -.3, 0, .12, .07, .09, a);
+  const a = articulacion(0, .42, l * .13);
+  pieza(capsula(.09, .18), jean, 0, -.17, 0, a);
+  elipse(suela, .07, -.34, 0, .17, .085, .11, a);
+  elipse(luz(0xff6b4a), .07, -.335, 0, .172, .022, .112, a);   // franja de la zapatilla
   return a;
 });
-elipse(tinta, 0, .6, 0, .22, .3, .22);
-// capa con el borde rasgado
-const faldon = new THREE.CylinderGeometry(.19, .5, .68, 28, 2, true), vert = faldon.attributes.position;
-for (let i = 0; i < vert.count; i++) if (vert.getY(i) < -.3) vert.setY(i, vert.getY(i) + [.13, -.07, .05, -.02][i % 4]);
-faldon.computeVertexNormals(); faldon.translate(0, -.34, 0);
-const capa = articulacion(-.03, .93, 0); pieza(faldon, manto, 0, 0, 0, capa);
-pieza(new THREE.TorusGeometry(.2, .065, 8, 24), manto, -.02, .9, 0).rotation.x = Math.PI / 2;
-// cabeza: máscara clara con mentón en punta sobre una nuca oscura
-const careta = new THREE.SphereGeometry(.4, 30, 22), q = careta.attributes.position;
-for (let i = 0; i < q.count; i++) {
-  const y = q.getY(i), t = Math.max(0, -y / .4);
-  q.setXYZ(i, q.getX(i) * (1 - t * .1), y * (1 - t * .04), q.getZ(i) * (1 - t * .12));
-}
-careta.computeVertexNormals();
-const testa = articulacion(.03, 1.28, 0);
-elipse(tinta, -.09, .02, 0, .34, .37, .37, testa);
-pieza(careta, hueso, .05, 0, 0, testa).scale.x = .9;
-// ojos redondos con brillo, cachetes y sonrisa
+// buzo con capucha y bolsillo
+pieza(capsula(.25, .22), buzo, 0, .68, 0);
+elipse(buzo, -.2, .9, 0, .2, .16, .27);
+elipse(suave(0x178f71), .21, .55, 0, .07, .1, .17);
+for (const l of [-1, 1]) pieza(capsula(.014, .14), suela, .255, .8, l * .07);
+const brazos = [-1, 1].map(l => {
+  const a = articulacion(0, .86, l * .29);
+  pieza(capsula(.075, .2), buzo, 0, -.14, 0, a);
+  elipse(piel, 0, -.34, 0, .08, .08, .08, a);
+  return a;
+});
+// cabeza
+const testa = articulacion(.02, 1.27, 0);
+elipse(piel, 0, 0, 0, .37, .36, .38, testa);
+const casco = pieza(new THREE.SphereGeometry(.4, 28, 18, 0, Math.PI * 2, 0, Math.PI * .52), pelo, -.02, .02, 0, testa); casco.rotation.z = .42;
+elipse(pelo, -.14, -.04, 0, .3, .32, .39, testa);
+for (const [x, y, z, r] of [[.24, .3, -.14, .13], [.27, .29, .05, .15], [.2, .32, .2, .11], [-.05, .42, .02, .14]]) elipse(pelo, x, y, z, r, r * .7, r, testa);
 const ojos = [-1, 1].map(l => {
-  const o = articulacion(.385, 0, l * .145, testa); o.rotation.y = l * .38;
-  elipse(vacio, 0, 0, 0, .05, .11, .09, o);
-  elipse(luz(0xffffff), .045, .045, -.025, .016, .036, .03, o);
-  elipse(luz(0xffffff), .048, -.035, .028, .01, .017, .015, o);
+  const o = articulacion(.355, -.01, l * .13, testa); o.rotation.y = l * .36;
+  elipse(negro, 0, 0, 0, .035, .075, .055, o);
+  elipse(luz(0xffffff), .032, .03, -.015, .012, .024, .019, o);
   return o;
 });
-const arco = new THREE.TorusGeometry(.075, .019, 8, 18, Math.PI);   // ojos felices, cuando descansa
-const felices = [-1, 1].map(l => {
-  const o = pieza(arco, vacio, .4, -.02, l * .145, testa); o.rotation.y = Math.PI / 2 + l * .38; return o;
-});
-for (const l of [-1, 1]) elipse(luz(0xff9c94), .33, -.13, l * .25, .03, .045, .075, testa).rotation.y = l * .6;
-const boca = pieza(new THREE.TorusGeometry(.05, .013, 6, 14, Math.PI), vacio, .385, -.14, 0, testa); boca.rotation.set(Math.PI, Math.PI / 2, 0, 'YXZ');
-pieza(new THREE.OctahedronGeometry(.05), luz(0xffc14d), .34, .25, 0, testa).scale.y = 1.6;   // gema en la frente
-// antenas de polilla: un tallo que se arquea y cae, con plumas
-const antenas = [-1, 1].map(l => {
-  const a = articulacion(-.02, .32, l * .15, testa);
-  const curva = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(.02, .42, l * .08), new THREE.Vector3(-.12, .6, l * .34), new THREE.Vector3(-.3, .36, l * .52));
-  pieza(new THREE.TubeGeometry(curva, 20, .028, 6), hueso, 0, 0, 0, a);
-  for (let i = 2; i < 9; i++) {
-    const t = i / 9, c = curva.getPoint(t), pluma = elipse(hueso, c.x, c.y - .02, c.z, .028, .1 - t * .045, .028, a);
-    pluma.rotation.set(l * (.5 + t), 0, .7);
-  }
-  elipse(luz(0xffd879), -.3, .36, l * .52, .07, .07, .07, a); brillo(0xffd879, .55, a, -.3, .36, l * .52);
-  return a;
-});
-// brazos; el derecho lleva el farol
-const brazos = [-1, 1].map(l => {
-  const a = articulacion(.04, .8, l * .25);
-  pieza(new THREE.CapsuleGeometry(.045, .24, 4, 8), tinta, 0, -.16, 0, a);
-  return a;
-});
-const baston = articulacion(.02, -.3, .06, brazos[1]);
-pieza(new THREE.CylinderGeometry(.025, .032, 1.25, 8), roca(0x8a6a4a), .08, .22, 0, baston);
-pieza(new THREE.TorusGeometry(.09, .018, 6, 16, Math.PI), tinta, .17, .85, 0, baston);
-pieza(new THREE.OctahedronGeometry(.1), luz(0xffd879), .26, .73, 0, baston).scale.y = 1.35;
-brillo(0xffc14d, 1.2, baston, .26, .73, 0);
+const arco = new THREE.TorusGeometry(.055, .015, 8, 18, Math.PI);   // ojos felices, sentado
+const felices = [-1, 1].map(l => { const o = pieza(arco, negro, .37, -.02, l * .13, testa); o.rotation.y = Math.PI / 2 + l * .36; return o; });
+for (const l of [-1, 1]) elipse(luz(0xf29a86), .31, -.11, l * .22, .02, .032, .055, testa).rotation.y = l * .6;
+const boca = pieza(new THREE.TorusGeometry(.055, .014, 6, 16, Math.PI), negro, .363, -.13, 0, testa); boca.rotation.set(Math.PI, Math.PI / 2, 0, 'YXZ');
+// auriculares
+pieza(new THREE.TorusGeometry(.43, .04, 8, 32, Math.PI), oscuro, -.04, .01, 0, testa).rotation.y = Math.PI / 2;
+for (const l of [-1, 1]) {
+  pieza(new THREE.CylinderGeometry(.13, .13, .11, 24), oscuro, -.04, -.01, l * .42, testa).rotation.x = Math.PI / 2;
+  pieza(new THREE.CylinderGeometry(.065, .065, .13, 20), luz(0xf5b700), -.04, -.01, l * .425, testa).rotation.x = Math.PI / 2;
+}
+// mochila, o la compu cuando se sienta
+const mochila = articulacion(-.3, .68, 0);
+pieza(capsula(.14, .14), suave(0xf5b700), 0, 0, 0, mochila).scale.set(.75, 1, 1.4);
+elipse(oscuro, -.11, -.05, 0, .03, .08, .12, mochila);
+const compu = articulacion(.4, .5, 0);
+pieza(caja, oscuro, 0, 0, 0, compu).scale.set(.3, .035, .46);
+const tapa = articulacion(.15, .01, 0, compu); tapa.rotation.z = -.25;
+pieza(caja, suave(0xc3cde0), 0, .13, 0, tapa).scale.set(.028, .27, .46);
+pieza(new THREE.CircleGeometry(.045, 20), luz(0x6ff3ff), .016, .13, 0, tapa).rotation.y = Math.PI / 2;
 const sombra = malla(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: 0x02060e, transparent: true, opacity: .45, depthWrite: false }), 0, .13, 0, bicho); sombra.rotation.x = -Math.PI / 2;
 const lampara = new THREE.PointLight(0xffe3b0, 14, 9); lampara.position.set(0, 1.6, .8); bicho.add(lampara);
 // polvito de pasos
 const rastro = new Float32Array(20 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
 geoRastro.setAttribute('position', new THREE.BufferAttribute(rastro, 3));
-const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .35, map: halo, color: 0xffd879, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .35, map: halo, color: 0x9fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
 chispas.frustumCulled = false; escena.add(chispas);
 
 sinSombra(bicho);
@@ -812,16 +801,13 @@ function paso(ms) {
   asiento.rotulo.visible = cristales[BANCO].visible = !sentado;   // que no tapen al que está sentado
   cuerpo.rotation.y += Math.atan2(Math.sin(rumbo - cuerpo.rotation.y), Math.cos(rumbo - cuerpo.rotation.y)) * .2;
   const paseo = anda && !quieto ? Math.sin(t * 12) : 0;
-  cuerpo.position.y = sentado ? .36 : Math.abs(paseo) * .07 + (anda ? 0 : Math.sin(vuelo * 2.4) * .012);
+  cuerpo.position.y = sentado ? .34 : Math.abs(paseo) * .08 + (anda ? 0 : Math.sin(vuelo * 2.4) * .012);
+  cuerpo.rotation.z += ((anda ? -.1 : 0) - cuerpo.rotation.z) * .15;
   piernas.forEach((a, n) => a.rotation.z = sentado ? Math.PI / 2 + Math.sin(vuelo * 3 + n * 2) * .14 : paseo * (n ? -.75 : .75));
-  brazos.forEach((a, n) => { a.rotation.z = sentado ? .4 : n ? .5 + paseo * .15 : -paseo * .7; a.rotation.x = (n ? -1 : 1) * (sentado ? .5 : .3); });
-  // la capa se vuela hacia atrás al caminar; sentado se abre sobre el banco
-  capa.rotation.z += ((anda ? -.32 + paseo * .05 : 0) - capa.rotation.z) * .15;
-  capa.scale.set(sentado ? 1.12 : 1, sentado ? .7 : 1, sentado ? 1.12 : 1);
-  testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .08;
-  testa.rotation.z = sentado ? .45 : .28;   // cara hacia arriba: la cámara mira desde lo alto
-  baston.rotation.x = sentado ? 1.1 : .6;   // el farol hacia afuera, que no cruce la cara
-  antenas.forEach((a, n) => a.rotation.z = Math.sin(vuelo * (anda ? 12 : 2) + n) * .08 + (anda ? .16 : 0));
+  brazos.forEach((a, n) => { a.rotation.z = sentado ? .95 + (quieto ? 0 : Math.sin(t * 14 + n * 3) * .07) : paseo * (n ? .8 : -.8); a.rotation.x = (n ? -1 : 1) * (sentado ? .1 : .14); });
+  testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .07;
+  testa.rotation.z = .25;   // cara hacia arriba: la cámara mira desde lo alto
+  compu.visible = sentado; mochila.visible = !sentado;
   ojos.forEach(o => { o.visible = !sentado; o.scale.y = !quieto && t % 3.7 < .13 ? .14 : 1; });
   felices.forEach(o => o.visible = sentado);
   if (!quieto) {
