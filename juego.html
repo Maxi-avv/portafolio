@@ -580,68 +580,73 @@ const cristales = ESTELAS.map(e => {
 });
 const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 
-// el personaje: Bit, un robot explorador (mira hacia +x)
+// el personaje: un bicho vagabundo propio, con máscara, antenas de polilla, capa y farol (mira hacia +x)
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
-cuerpo.scale.setScalar(1.3);
-const chapa = roca(0xeef2fb), coral = roca(0xff6b4a), grafito = roca(0x27324f);
-// caja de cantos redondeados: ancho (z), alto (y), fondo (x)
-function redondo(ancho, alto, fondo, rad) {
-  const x = ancho / 2 - rad, y = alto / 2 - rad, f = new THREE.Shape();
-  f.absarc(x, y, rad, 0, Math.PI / 2); f.absarc(-x, y, rad, Math.PI / 2, Math.PI); f.absarc(-x, -y, rad, Math.PI, Math.PI * 1.5); f.absarc(x, -y, rad, Math.PI * 1.5, Math.PI * 2);
-  const b = Math.min(rad, fondo / 2) * .6;
-  const geo = new THREE.ExtrudeGeometry(f, { depth: fondo - b * 2, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 8 });
-  geo.center(); geo.rotateY(Math.PI / 2); return geo;
-}
+cuerpo.scale.setScalar(1.35);
+const hueso = new THREE.MeshStandardMaterial({ color: 0xf6efdd, emissive: 0x3a362c, roughness: .8 });
+const tinta = roca(0x141a2e), manto = roca(0x8e2f45); manto.side = THREE.DoubleSide; manto.flatShading = false;
+const vacio = luz(0x05070d);
 const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
-const articulacion = (x, y, z) => { const a = new THREE.Group(); a.position.set(x, y, z); cuerpo.add(a); return a; };
+const esfera = new THREE.SphereGeometry(1, 24, 18);
+const elipse = (mat, x, y, z, sx, sy, sz, padre) => { const m = pieza(esfera, mat, x, y, z, padre); m.scale.set(sx, sy, sz); return m; };
+const articulacion = (x, y, z, padre = cuerpo) => { const a = new THREE.Group(); a.position.set(x, y, z); padre.add(a); return a; };
 const piernas = [-1, 1].map(l => {
-  const a = articulacion(0, .42, l * .16);
-  pieza(new THREE.CapsuleGeometry(.085, .18, 4, 10), grafito, 0, -.17, 0, a);
-  pieza(redondo(.22, .15, .32, .06), coral, .06, -.34, 0, a);
+  const a = articulacion(0, .36, l * .13);
+  pieza(new THREE.CapsuleGeometry(.06, .18, 4, 8), tinta, 0, -.16, 0, a);
+  elipse(tinta, .05, -.3, 0, .12, .07, .09, a);
   return a;
 });
-pieza(redondo(.62, .55, .44, .18), chapa, 0, .7, 0);
-pieza(new THREE.CircleGeometry(.09, 20), luz(0xffd24a), .228, .72, 0).rotation.y = Math.PI / 2;   // lucecita del pecho
-const brazos = [-1, 1].map(l => {
-  const a = articulacion(0, .88, l * .38);
-  pieza(new THREE.CapsuleGeometry(.07, .24, 4, 10), grafito, 0, -.18, 0, a);
-  pieza(new THREE.SphereGeometry(.11, 14, 10), coral, 0, -.39, 0, a);
-  return a;
-});
-// mochila
-pieza(redondo(.46, .44, .22, .09), coral, -.31, .72, 0);
-pieza(redondo(.3, .14, .08, .05), grafito, -.44, .66, 0);
-// cabeza con pantalla y auriculares
-const testa = articulacion(.02, 1.3, 0);
-pieza(redondo(.84, .64, .62, .2), chapa, 0, 0, 0, testa);
-pieza(redondo(.68, .46, .08, .14), grafito, .3, -.01, 0, testa);
-const cara = modo => lamina(256, 160, c => {
-  c.fillStyle = '#0a1226'; c.beginPath(); c.roundRect(0, 0, 256, 160, 46); c.fill();
-  c.strokeStyle = c.fillStyle = '#6ff3ff'; c.lineWidth = 13; c.lineCap = 'round'; c.shadowColor = '#6ff3ff'; c.shadowBlur = 14;
-  for (const x of [78, 178]) {
-    if (modo === 'abiertos') { c.beginPath(); c.roundRect(x - 17, 36, 34, 56, 17); c.fill(); }
-    else { c.beginPath(); c.moveTo(x - 22, 70); c.quadraticCurveTo(x, modo === 'feliz' ? 36 : 70, x + 22, 70); c.stroke(); }
-  }
-  c.beginPath(); c.moveTo(104, 112); c.quadraticCurveTo(128, modo === 'feliz' ? 148 : 126, 152, 112); c.stroke();
-});
-const caras = { abiertos: cara('abiertos'), cerrados: cara('cerrados'), feliz: cara('feliz') };
-const pantalla = pieza(new THREE.PlaneGeometry(.62, .39), new THREE.MeshBasicMaterial({ map: caras.abiertos, transparent: true, fog: false }), .346, -.01, 0, testa);
-pantalla.rotation.y = Math.PI / 2;
-pieza(new THREE.TorusGeometry(.47, .045, 8, 30, Math.PI), grafito, -.03, .02, 0, testa).rotation.y = Math.PI / 2;
-for (const l of [-1, 1]) {
-  pieza(new THREE.CylinderGeometry(.17, .17, .13, 20), coral, -.03, 0, l * .47, testa).rotation.x = Math.PI / 2;
-  pieza(new THREE.CylinderGeometry(.08, .08, .15, 16), luz(0x6ff3ff), -.03, 0, l * .475, testa).rotation.x = Math.PI / 2;
+elipse(tinta, 0, .6, 0, .22, .3, .22);
+// capa con el borde rasgado
+const faldon = new THREE.CylinderGeometry(.19, .5, .68, 28, 2, true), vert = faldon.attributes.position;
+for (let i = 0; i < vert.count; i++) if (vert.getY(i) < -.3) vert.setY(i, vert.getY(i) + [.13, -.07, .05, -.02][i % 4]);
+faldon.computeVertexNormals(); faldon.translate(0, -.34, 0);
+const capa = articulacion(-.03, .93, 0); pieza(faldon, manto, 0, 0, 0, capa);
+pieza(new THREE.TorusGeometry(.2, .065, 8, 24), manto, -.02, .9, 0).rotation.x = Math.PI / 2;
+// cabeza: máscara clara con mentón en punta sobre una nuca oscura
+const careta = new THREE.SphereGeometry(.4, 30, 22), q = careta.attributes.position;
+for (let i = 0; i < q.count; i++) {
+  const y = q.getY(i), t = Math.max(0, -y / .4);
+  q.setXYZ(i, q.getX(i) * (1 - t * .35), y * (1 + t * .28), q.getZ(i) * (1 - t * .55));
 }
-const antena = new THREE.Group(); antena.position.set(-.16, .3, .18); testa.add(antena);
-pieza(new THREE.CylinderGeometry(.018, .018, .3, 6), grafito, 0, .16, 0, antena);
-pieza(new THREE.SphereGeometry(.065, 12, 8), luz(0xffd24a), 0, .34, 0, antena); brillo(0xffd24a, .6, antena, 0, .34, 0);
+careta.computeVertexNormals();
+const testa = articulacion(.03, 1.28, 0);
+elipse(tinta, -.09, .02, 0, .34, .37, .37, testa);
+pieza(careta, hueso, .05, 0, 0, testa).scale.x = .9;
+const ojos = [-1, 1].map(l => {
+  const o = articulacion(.38, .02, l * .15, testa); o.rotation.x = -l * .28; o.rotation.y = l * .36;
+  elipse(vacio, 0, 0, 0, .055, .17, .1, o);
+  return o;
+});
+pieza(new THREE.OctahedronGeometry(.055), luz(0xffc14d), .34, .27, 0, testa).scale.y = 1.6;   // gema en la frente
+// antenas de polilla: un tallo que se arquea y cae, con plumas
+const antenas = [-1, 1].map(l => {
+  const a = articulacion(-.02, .32, l * .15, testa);
+  const curva = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(.02, .42, l * .08), new THREE.Vector3(-.12, .6, l * .34), new THREE.Vector3(-.3, .36, l * .52));
+  pieza(new THREE.TubeGeometry(curva, 20, .028, 6), hueso, 0, 0, 0, a);
+  for (let i = 2; i < 9; i++) {
+    const t = i / 9, c = curva.getPoint(t), pluma = elipse(hueso, c.x, c.y - .02, c.z, .028, .1 - t * .045, .028, a);
+    pluma.rotation.set(l * (.5 + t), 0, .7);
+  }
+  return a;
+});
+// brazos; el derecho lleva el farol
+const brazos = [-1, 1].map(l => {
+  const a = articulacion(.04, .8, l * .25);
+  pieza(new THREE.CapsuleGeometry(.045, .24, 4, 8), tinta, 0, -.16, 0, a);
+  return a;
+});
+const baston = articulacion(.02, -.3, .06, brazos[1]);
+pieza(new THREE.CylinderGeometry(.025, .032, 1.25, 8), roca(0x8a6a4a), .08, .22, 0, baston);
+pieza(new THREE.TorusGeometry(.09, .018, 6, 16, Math.PI), tinta, .17, .85, 0, baston);
+pieza(new THREE.OctahedronGeometry(.1), luz(0xffd879), .26, .73, 0, baston).scale.y = 1.35;
+brillo(0xffc14d, 1.2, baston, .26, .73, 0);
 const sombra = malla(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: 0x02060e, transparent: true, opacity: .45, depthWrite: false }), 0, .13, 0, bicho); sombra.rotation.x = -Math.PI / 2;
-brillo(0xffd879, 1.6, bicho, 0, .9, 0).material.opacity = .5;
 const lampara = new THREE.PointLight(0xffe3b0, 14, 9); lampara.position.set(0, 1.6, .8); bicho.add(lampara);
 // polvito de pasos
 const rastro = new Float32Array(20 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
 geoRastro.setAttribute('position', new THREE.BufferAttribute(rastro, 3));
-const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .35, map: halo, color: 0x9fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .35, map: halo, color: 0xffd879, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
 chispas.frustumCulled = false; escena.add(chispas);
 
 sinSombra(bicho);
@@ -797,12 +802,17 @@ function paso(ms) {
   asiento.rotulo.visible = cristales[BANCO].visible = !sentado;   // que no tapen al que está sentado
   cuerpo.rotation.y += Math.atan2(Math.sin(rumbo - cuerpo.rotation.y), Math.cos(rumbo - cuerpo.rotation.y)) * .2;
   const paseo = anda && !quieto ? Math.sin(t * 12) : 0;
-  cuerpo.position.y = sentado ? .32 : Math.abs(paseo) * .08 + (anda ? 0 : Math.sin(vuelo * 2.4) * .015);
+  cuerpo.position.y = sentado ? .36 : Math.abs(paseo) * .07 + (anda ? 0 : Math.sin(vuelo * 2.4) * .012);
   piernas.forEach((a, n) => a.rotation.z = sentado ? Math.PI / 2 + Math.sin(vuelo * 3 + n * 2) * .14 : paseo * (n ? -.75 : .75));
-  brazos.forEach((a, n) => { a.rotation.z = sentado ? .5 : paseo * (n ? .8 : -.8); a.rotation.x = (n ? -1 : 1) * (sentado ? .3 : .12); });
+  brazos.forEach((a, n) => { a.rotation.z = sentado ? .4 : n ? .5 + paseo * .15 : -paseo * .7; a.rotation.x = (n ? -1 : 1) * (sentado ? .5 : .3); });
+  // la capa se vuela hacia atrás al caminar; sentado se abre sobre el banco
+  capa.rotation.z += ((anda ? -.32 + paseo * .05 : 0) - capa.rotation.z) * .15;
+  capa.scale.set(sentado ? 1.12 : 1, sentado ? .7 : 1, sentado ? 1.12 : 1);
   testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .08;
-  antena.rotation.z = Math.sin(vuelo * (anda ? 12 : 2)) * .14;
-  pantalla.material.map = sentado ? caras.feliz : !quieto && t % 3.7 < .13 ? caras.cerrados : caras.abiertos;
+  testa.rotation.z = sentado ? .45 : .28;   // cara hacia arriba: la cámara mira desde lo alto
+  baston.rotation.x = sentado ? 1.1 : .6;   // el farol hacia afuera, que no cruce la cara
+  antenas.forEach((a, n) => a.rotation.z = Math.sin(vuelo * (anda ? 12 : 2) + n) * .08 + (anda ? .16 : 0));
+  ojos.forEach(o => o.scale.y = !quieto && t % 3.7 < .13 ? .14 : 1);
   if (!quieto) {
     rastro.copyWithin(3, 0, -3);
     rastro.set(anda ? [p.x - Math.cos(rumbo) * .4 + Math.sin(t * 31) * .15, .18, p.z + Math.sin(rumbo) * .4 + Math.cos(t * 27) * .15] : [0, -9, 0], 0);
