@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaxOrden, programador</title>
+<meta name="description" content="Un portafolio con seis errores de CSS. Arreglalos para conocer mi trabajo.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Schibsted+Grotesk:wght@400;600&display=swap">
+<style>
+/* Paleta: los colores que el navegador trae de fábrica */
+:root {
+  --enlace: #0000ee;
+  --visitado: #551a8b;
+  --marcado: #ffe600;
+  --boton: #e4e4ea;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding-bottom: 5rem; font: 1.125rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; color: #000; background: #fff; }
+p { max-width: 62ch; margin: 0 0 1em; }
+
+section {
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 6vw, 6rem);
+  transition: background-color .45s, color .45s;
+}
+h1, h2 { font-family: Anybody, Impact, sans-serif; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(3.2rem, 14.5vw, 15rem); line-height: .95; font-weight: 900; font-stretch: 100%; transform-origin: 0 100%; margin: clamp(2.5rem, 8vw, 6rem) 0 2rem; }
+h2 { font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1; font-weight: 800; font-stretch: 75%; margin-bottom: 1.75rem; }
+
+/* :where() no suma especificidad, así section.rota puede pisar estos estilos */
+:where(#inicio, #contacto) { background: var(--enlace); color: #fff; }
+:where(#sobre-mi) { background: var(--marcado); }
+:where(#proyecto) { background: var(--visitado); color: #fff; }
+:where(#registro) { background: var(--boton); }
+
+#sobre-mi .contenido p { font-size: clamp(1.4rem, 3vw, 2.4rem); line-height: 1.3; max-width: 34ch; }
+
+/* Panel con la línea de CSS que hay que corregir */
+.arreglo { background: #000; color: #fff; padding: 1.1rem 1.25rem; max-width: 40rem; margin-bottom: 2.5rem; font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+.arreglo label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.arreglo .linea { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-family: ui-monospace, Consolas, monospace; font-size: 1rem; }
+.arreglo input { flex: 1 1 11rem; min-width: 0; height: 44px; margin: 0; accent-color: var(--marcado); cursor: grab; }
+.arreglo output { min-width: 5.5ch; }
+.arreglo select { min-height: 44px; padding: 0 .75rem; font: inherit; color: #000; background: var(--marcado); border: 0; }
+
+.ficha { position: relative; max-width: 60rem; }
+.ficha article { background: #fff; color: #000; padding: clamp(1.5rem, 4vw, 3.5rem); }
+.ficha h3 { font-size: 1.25rem; margin: 1.75rem 0 .35rem; }
+.cartel { position: absolute; inset: -1rem; display: grid; place-content: center; padding: 1.5rem; background: var(--marcado); color: #000; rotate: -2deg; text-align: center; font: 800 clamp(1.8rem, 5vw, 3.5rem)/1.05 Anybody, Impact, sans-serif; }
+
+:where(#tecnologias) ul { display: flex; gap: .1em .6em; list-style: none; margin: 0; padding: 0; color: var(--enlace); font: 800 clamp(1.9rem, 5.5vw, 4.5rem)/1.15 Anybody, Impact, sans-serif; font-stretch: 75%; }
+#tecnologias li { flex: none; }
+
+#registro ol { list-style: none; margin: 0 0 1.5rem; padding: 0; max-width: 60rem; }
+#registro li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 2px solid #000; }
+#registro time { font-variant-numeric: tabular-nums; }
+
+#contacto ul { list-style: none; margin: 0; padding: 0; line-height: 1.35; overflow-wrap: anywhere; }
+#contacto a { color: inherit; }
+
+/* Sección rota: el HTML sin diseño, como sale del navegador */
+section.rota { background: #fff; color: #000; font-family: "Times New Roman", Times, serif; }
+section.rota :is(h1, h2, ul) { font-family: inherit; font-weight: 700; color: #000; }
+
+.estado { position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem clamp(1.25rem, 6vw, 6rem); background: #000; color: #fff; border-top: 1px solid #fff; }
+.estado p { margin: 0; }
+.estado button { min-height: 44px; padding: 0 1.1rem; font: inherit; font-weight: 600; color: #000; background: var(--marcado); border: 0; cursor: pointer; }
+.estado button:hover { background: #fff; }
+:focus-visible { outline: 3px solid var(--marcado); outline-offset: 3px; box-shadow: 0 0 0 3px #000; }
+
+/* Sin JavaScript la página se ve ya arreglada */
+html:not(.js) :is(.arreglo, .estado) { display: none; }
+
+@media (max-width: 34rem) {
+  #registro li { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) { section { transition: none; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main>
+
+<!--
+  Cada control edita una propiedad real de CSS:
+  data-en = elemento, data-prop = propiedad, data-mal = valor roto,
+  data-bien = valor final, data-margen = cuánto puede faltar para darlo por bueno.
+-->
+
+<section id="inicio">
+  <div class="arreglo">
+    <label for="c1">Esta página tiene seis errores. El primero: mi nombre se cayó. Enderezalo.</label>
+    <div class="linea"><span>rotate:</span>
+      <input id="c1" type="range" min="-12" max="12" step="0.5" data-en="h1" data-prop="rotate" data-unidad="deg" data-mal="-12" data-bien="0" data-margen="0.5"><output for="c1"></output></div>
+  </div>
+  <h1>MaxOrden</h1>
+  <p>Programador. Hago aplicaciones web y arreglo lo que se rompe, empezando por esta página.</p>
+</section>
+
+<section id="sobre-mi">
+  <div class="arreglo">
+    <label for="c2">Acá hay un texto que casi no se ve. Subile la opacidad.</label>
+    <div class="linea"><span>opacity:</span>
+      <input id="c2" type="range" min="0" max="1" step="0.02" data-en="#sobre-mi .contenido" data-prop="opacity" data-mal="0.04" data-bien="1" data-margen="0.08"><output for="c2"></output></div>
+  </div>
+  <div class="contenido">
+    <h2>Sobre mí</h2>
+    <!-- COMPLETAR: contá con tus palabras quién sos y qué buscás -->
+    <p>Aprendo construyendo cosas que alguien pueda usar. Mi primer proyecto grande salió de un problema concreto: saber quién debe la cuota del gimnasio.</p>
+  </div>
+</section>
+
+<section id="proyecto">
+  <div class="arreglo">
+    <label for="c3">Un cartel tapa mi proyecto. Mandalo para atrás.</label>
+    <div class="linea"><span>z-index:</span>
+      <select id="c3" data-en=".cartel" data-prop="z-index" data-mal="999" data-bien="-1"><option>999</option><option>1</option><option>-1</option></select></div>
+  </div>
+  <div class="ficha">
+    <div class="cartel" aria-hidden="true">Acá atrás hay un proyecto</div>
+    <article>
+      <h2>GymManager</h2>
+      <p>Una aplicación web para dueños de gimnasios de barrio: clientes, pagos, asistencia y deudas en un solo lugar.</p>
+      <h3>Lo más difícil</h3>
+      <p>Calcular bien cuánto debe cada persona. Hay pagos anulados, cambios de año y cuotas que cambian de precio, así que escribí 11 pruebas solo para las deudas.</p>
+      <h3>Lo que más me gusta</h3>
+      <p>El bot de WhatsApp: los pagos se registran conversando, sin abrir la aplicación.</p>
+      <h3>Hecho con</h3>
+      <p>Python, Flask, PostgreSQL y Twilio.</p>
+    </article>
+  </div>
+</section>
+
+<section id="tecnologias">
+  <div class="arreglo">
+    <label for="c4">La lista se escapa por la derecha. Hacé que baje de renglón.</label>
+    <div class="linea"><span>flex-wrap:</span>
+      <select id="c4" data-en="#tecnologias ul" data-prop="flex-wrap" data-mal="nowrap" data-bien="wrap"><option>nowrap</option><option>wrap</option></select></div>
+  </div>
+  <h2>Con qué trabajo</h2>
+  <ul>
+    <li>Python</li><li>Flask</li><li>SQLAlchemy</li><li>PostgreSQL</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Bootstrap</li><li>Twilio</li><li>Git</li><li>Render</li>
+  </ul>
+</section>
+
+<section id="registro">
+  <div class="arreglo">
+    <label for="c5">Esta parte quedó en espejo. Dala vuelta.</label>
+    <div class="linea"><span>scale:</span>
+      <select id="c5" data-en="#registro .contenido" data-prop="scale" data-mal="-1 1" data-bien="1 1"><option>-1 1</option><option>1 1</option></select></div>
+  </div>
+  <div class="contenido">
+    <h2>Mensajes reales de mis commits</h2>
+    <ol>
+      <li><time datetime="2026-08-24T04:19">24 ago, 04:19</time><span>jaja no andaba la lista de clientes(tengo sueño(estoy loco))</span></li>
+      <li><time datetime="2026-08-24T04:32">24 ago, 04:32</time><span>juro que despues de esto me voy a dormir</span></li>
+      <li><time datetime="2026-08-24T04:42">24 ago, 04:42</time><span>no me fui a dormir, pero mejore la estetica</span></li>
+      <li><time datetime="2026-08-24T05:01">24 ago, 05:01</time><span>lpm son las 5</span></li>
+    </ol>
+    <p>De los 41 commits de GymManager, 35 son de entre la medianoche y las seis de la mañana.</p>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="arreglo">
+    <label for="c6">Mis datos de contacto quedaron en miniatura. Agrandalos.</label>
+    <div class="linea"><span>font-size:</span>
+      <input id="c6" type="range" min="2" max="32" data-en="#contacto ul" data-prop="font-size" data-unidad="px" data-mal="2" data-bien="32" data-margen="3"><output for="c6"></output></div>
+  </div>
+  <h2>Hablemos</h2>
+  <!-- COMPLETAR: reemplazá cada línea por <li><a href="https://...">GitHub</a></li> -->
+  <ul>
+    <li>GitHub: falta completar</li>
+    <li>LinkedIn: falta completar</li>
+    <li>Correo: falta completar</li>
+  </ul>
+</section>
+
+</main>
+
+<div class="estado">
+  <p role="status"></p>
+  <button type="button"></button>
+</div>
+
+<script>
+const controles = [...document.querySelectorAll('[data-prop]')];
+const estado = document.querySelector('.estado p');
+const boton = document.querySelector('.estado button');
+const rotas = () => document.querySelectorAll('section.rota').length;
+
+function poner(c, valor) {
+  c.value = valor;
+  const { en, prop, unidad = '' } = c.dataset;
+  document.querySelector(en).style.setProperty(prop, c.value + unidad);
+  if (c.nextElementSibling) c.nextElementSibling.value = c.value + unidad;
+}
+
+function mostrarEstado() {
+  const n = rotas();
+  estado.textContent = n === 0 ? 'Todo arreglado. Gracias.' : n === 1 ? 'Queda 1 error' : `Quedan ${n} errores`;
+  boton.textContent = n ? 'Arreglar todo' : 'Romper todo';
+}
+
+function arreglar(c) {
+  poner(c, c.dataset.bien);
+  c.closest('section').classList.remove('rota');
+}
+
+function romper(c) {
+  poner(c, c.dataset.mal);
+  c.closest('section').classList.add('rota');
+}
+
+function alMover({ target: c }) {
+  const { bien, margen } = c.dataset;
+  const arreglada = !c.closest('section').classList.contains('rota');
+  const acierta = margen ? Math.abs(c.value - bien) <= margen : c.value === bien;
+  // Una vez arreglada queda fija, así no parpadea si se sigue arrastrando
+  if (arreglada || acierta) arreglar(c); else poner(c, c.value);
+  mostrarEstado();
+}
+
+controles.forEach(c => { romper(c); c.addEventListener('input', alMover); });
+boton.addEventListener('click', () => { controles.forEach(rotas() ? arreglar : romper); mostrarEstado(); });
+mostrarEstado();
+
+// Autoprueba: abrir index.html#test y mirar la consola
+if (location.hash === '#test') {
+  controles.forEach((c, i) => {
+    console.assert(rotas() === 6 - i, 'cantidad de errores', c.id);
+    c.value = c.dataset.bien;
+    c.dispatchEvent(new Event('input'));
+    c.value = c.dataset.mal;
+    c.dispatchEvent(new Event('input'));
+    console.assert(c.value === c.dataset.bien, 'debe quedar fija', c.id);
+  });
+  console.assert(rotas() === 0, 'deben quedar 0');
+  boton.click();
+  console.assert(rotas() === 6, 'romper todo');
+  console.log('Autoprueba terminada');
+}
+</script>
+</body>
+</html>
