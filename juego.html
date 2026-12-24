@@ -31,11 +31,15 @@ button, .btn { min-height: 44px; padding: 0 1rem; display: inline-flex; align-it
 #inicio h1 { margin: 0; font-size: clamp(2.4rem, 8vw, 5.5rem); font-stretch: 125%; line-height: .98; letter-spacing: -.035em; }
 #inicio p { margin: 0; max-width: 36ch; }
 [hidden] { display: none !important; }
-.tactil { position: fixed; bottom: max(.8rem, env(safe-area-inset-bottom)); display: none; gap: .6rem; user-select: none; -webkit-user-select: none; }
-.tactil button { width: 64px; height: 64px; border-radius: 50%; background: #eaf4ff2e; color: #fff; font-size: 1.4rem; touch-action: none; }
-#izqder { left: .8rem; } #salto { right: .8rem; }
-@media (max-width: 30rem) { .hud { font-size: .85rem; white-space: nowrap; } }
-@media (pointer: coarse) { .tactil { display: flex; } #placa { bottom: 6rem; max-height: 40vh; overflow: auto; } }
+#mapa button.grande { width: 40px; }
+#mapa button.grande::before { width: 17px; height: 17px; }
+#jefe { position: fixed; left: 0; right: 0; top: 17%; text-align: center; pointer-events: none; text-shadow: 0 4px 24px #000; animation: jefe 2.8s ease both; }
+#jefe b { display: block; font-size: clamp(2rem, 5.5vw, 4rem); font-stretch: 125%; line-height: 1; letter-spacing: -.035em; padding: 0 1rem; }
+#jefe span { display: inline-block; margin-top: .4rem; padding-top: .4rem; border-top: 2px solid #ffd879; font-weight: 700; color: #ffd879; }
+@keyframes jefe { 0% { opacity: 0; transform: scale(1.15); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #jefe { animation: none; } }
+@media (max-width: 30rem) { .hud { font-size: .8rem; white-space: nowrap; padding: .7rem .6rem; gap: .4rem; } #mapa button { width: 27px; } #mapa button.grande { width: 34px; } }
+@media (pointer: coarse) { #placa { max-height: 38vh; overflow: auto; } }
 </style>
 </head>
 <body>
@@ -48,13 +52,12 @@ button, .btn { min-height: 44px; padding: 0 1rem; display: inline-flex; align-it
 <aside id="placa" class="oculta" aria-live="polite"></aside>
 <div id="inicio">
   <h1>Maximo Alvarado</h1>
-  <p>Programador de Río Cuarto. Mis proyectos están repartidos por la cueva: andá a buscarlos.</p>
-  <p id="ayuda">Moverte: flechas o A y D. Saltar: espacio (dos veces para volar más). También podés tocar los rombos de arriba.</p>
+  <p>Programador de Río Cuarto. Mis proyectos están repartidos por la cueva. Los jefes son los más grandes.</p>
+  <p id="ayuda">Moverte: flechas o WASD, o mantené apretado el lugar al que querés ir. Los rombos de arriba te llevan directo.</p>
   <button type="button" id="entrar" disabled>Cargando la cueva…</button>
   <p><a href="index.html">Prefiero la versión clásica</a></p>
 </div>
-<div class="tactil" id="izqder"><button type="button" data-k="izq" aria-label="Izquierda">◀</button><button type="button" data-k="der" aria-label="Derecha">▶</button></div>
-<div class="tactil" id="salto"><button type="button" data-k="salto" aria-label="Saltar">▲</button></div>
+<div id="jefe" hidden aria-hidden="true"><b></b><span></span></div>
 <noscript><p style="position:fixed;bottom:1rem;left:1rem">El juego necesita JavaScript. <a href="index.html">Ver la versión clásica</a></p></noscript>
 
 <script type="module">
@@ -70,43 +73,46 @@ try {
 const AZUL = 0x7cc4ff, VERDE = 0x3fd29a, AMARILLO = 0xf5b700;
 const ver = (id, texto = 'Probar la demo') => [texto, 'index.html#' + id];
 const ESTELAS = [
-  { n: 'MaxOrden', tipo: 'Proyecto principal', c: AMARILLO, t: 'Sistema para gimnasios: cuotas, deudas y asistencia, con bot de WhatsApp. Python, Flask y PostgreSQL.', links: [['Abrir MaxOrden', 'https://maxorden.com.ar'], ver('maxorden', 'Verlo desarmado')] },
-  { n: 'Scraping', tipo: 'Pasantía', c: AZUL, t: 'Hice programas que juntan datos de páginas web de forma automática.', links: [] },
-  { n: 'ScoutMe', tipo: 'Proyecto de 2025', c: AZUL, t: 'Conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.', links: [ver('scoutme', 'Ver más')] },
-  { n: 'Detector de imágenes falsas', tipo: 'En equipo', c: AZUL, t: 'Usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.', links: [] },
-  { n: 'KGram Stories', tipo: 'Universidad', c: AMARILLO, t: 'Aprende de un texto y adivina la palabra que sigue. Java.', links: [ver('kgram')] },
-  { n: 'Calculadora de racionales', tipo: 'Universidad', c: AMARILLO, t: 'Opera con fracciones usando una pila hecha a mano. Java.', links: [ver('racionales')] },
-  { n: 'Tienda con carrito', tipo: 'ProA', c: VERDE, t: 'Stock, carrito y total, inspirada en Hollow Knight. Python y Tkinter.', links: [ver('tienda')] },
-  { n: 'Registro del clima', tipo: 'ProA', c: VERDE, t: 'Con los datos del día dice qué clima hace y da consejos. Python.', links: [ver('clima')] },
-  { n: 'Compatibilidad de nombres', tipo: 'ProA', c: VERDE, t: 'Cuenta letras de dos nombres hasta llegar a un porcentaje. Python.', links: [ver('nombres')] },
-  { n: 'El banco', tipo: 'Descansá un rato', c: 0xcfe6ff, t: 'Llegaste al final. Si querés que armemos algo, escribime.', links: [['maxmes1119@gmail.com', 'mailto:maxmes1119@gmail.com'], ['GitHub', 'https://github.com/Maxi-avv']] },
+  { n: 'MaxOrden', tipo: 'El jefe: mi proyecto principal', jefe: 'maxorden', u: 0, v: 13, c: AMARILLO, t: 'Sistema para gimnasios: cuotas, deudas y asistencia, con bot de WhatsApp. Python, Flask y PostgreSQL.', links: [['Abrir MaxOrden', 'https://maxorden.com.ar'], ver('maxorden', 'Verlo desarmado')] },
+  { n: 'ScoutMe', tipo: 'Jefe menor: proyecto de 2025', jefe: 'scoutme', u: -17, v: 3, c: AZUL, t: 'Conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.', links: [ver('scoutme', 'Ver más')] },
+  { n: 'Detector de imágenes falsas', tipo: 'Jefe menor: hecho en equipo', jefe: 'detector', u: 17, v: 3, c: 0xc59bff, t: 'Usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.', links: [] },
+  { n: 'Scraping', tipo: 'Pasantía', u: 7, v: 1, c: AZUL, t: 'Hice programas que juntan datos de páginas web de forma automática.', links: [] },
+  { n: 'KGram Stories', tipo: 'Universidad', u: -10, v: 14, c: AMARILLO, t: 'Aprende de un texto y adivina la palabra que sigue. Java.', links: [ver('kgram')] },
+  { n: 'Calculadora de racionales', tipo: 'Universidad', u: -8, v: 3, c: AMARILLO, t: 'Opera con fracciones usando una pila hecha a mano. Java.', links: [ver('racionales')] },
+  { n: 'Tienda con carrito', tipo: 'ProA', u: 11, v: 14, c: VERDE, t: 'Stock, carrito y total, inspirada en Hollow Knight. Python y Tkinter.', links: [ver('tienda')] },
+  { n: 'Registro del clima', tipo: 'ProA', u: 13, v: -9, c: VERDE, t: 'Con los datos del día dice qué clima hace y da consejos. Python.', links: [ver('clima')] },
+  { n: 'Compatibilidad de nombres', tipo: 'ProA', u: -13, v: -9, c: VERDE, t: 'Cuenta letras de dos nombres hasta llegar a un porcentaje. Python.', links: [ver('nombres')] },
+  { n: 'El banco', tipo: 'Descansá un rato', banco: true, u: 0, v: -14, c: 0xcfe6ff, t: 'Acá se descansa. Si querés que armemos algo, escribime.', links: [['maxmes1119@gmail.com', 'mailto:maxmes1119@gmail.com'], ['GitHub', 'https://github.com/Maxi-avv']] },
 ];
 
-/* ---------- Mapa: tramos de piso [desde, hasta, altura] y plataformas ---------- */
-const PASO = 11, xDe = i => 4 + i * PASO;
-const PISOS = [], PLATAFORMAS = [];
-ESTELAS.forEach((_, i) => {
-  const x = xDe(i), hueco = i % 2 ? 2.6 : 0;   // cada dos estelas, un pozo para saltar
-  PISOS.push([i ? x - PASO / 2 : -6, x + PASO / 2 - (i < ESTELAS.length - 1 ? hueco : -6), 0]);
-  if (i < ESTELAS.length - 1) PLATAFORMAS.push([x + 3.2, x + 5.4, i % 3 === 2 ? 1.7 : 1.3]);
-});
-const SUELOS = [...PISOS, ...PLATAFORMAS];
-
-/* ---------- Física (pura, se prueba con ?test) ---------- */
-const VEL = 6.2, SALTO = 10, GRAVEDAD = 26;
-function avanzar(p, entrada, dt) {
-  const q = { ...p };
-  q.vx = (entrada.der - entrada.izq) * VEL;
-  if (entrada.salto && q.saltos > 0) { q.vy = q.saltos === 2 ? SALTO : SALTO * .85; q.saltos--; }
-  q.vy -= GRAVEDAD * dt;
-  q.x = Math.max(-4, Math.min(xDe(ESTELAS.length - 1) + 6, q.x + q.vx * dt));
-  q.y += q.vy * dt;
-  q.piso = false;
-  for (const [a, b, h] of SUELOS)
-    if (q.vy <= 0 && q.x > a - .25 && q.x < b + .25 && p.y >= h - .001 && q.y <= h) { q.y = h; q.vy = 0; q.saltos = 2; q.piso = true; }
-  if (!q.piso && q.saltos === 2) q.saltos = 1;   // cayó sin saltar: queda un aleteo
-  return q;
+/* ---------- Mundo y movimiento (puro, se prueba con ?test) ---------- */
+const VEL = 8, RADIO = 24, GIRO = Math.PI / 4;
+// de coordenadas de pantalla (derecha, fondo) al plano del mundo, visto en diagonal
+const mundo = (u, v) => ({ x: u * Math.cos(GIRO) - v * Math.sin(GIRO), z: -u * Math.sin(GIRO) - v * Math.cos(GIRO) });
+ESTELAS.forEach(e => Object.assign(e, mundo(e.u, e.v), {
+  r: e.jefe === 'maxorden' ? 3 : e.jefe ? 2 : e.banco ? 1.3 : .9,
+  rango: e.jefe === 'maxorden' ? 7.5 : e.jefe ? 5.5 : 3,
+}));
+const SALIDA = mundo(0, -7);
+function avanzar(p, dx, dz, dt) {
+  const l = Math.max(1, Math.hypot(dx, dz));
+  let x = p.x + dx / l * VEL * dt, z = p.z + dz / l * VEL * dt;
+  for (const e of ESTELAS) {
+    const d = Math.hypot(x - e.x, z - e.z), min = e.r + .45;
+    if (d < min) { const k = d ? min / d : 0; x = d ? e.x + (x - e.x) * k : e.x + min; z = d ? e.z + (z - e.z) * k : e.z; }
+  }
+  const borde = Math.hypot(x, z);
+  if (borde > RADIO) { x *= RADIO / borde; z *= RADIO / borde; }
+  return { x, z };
 }
+// la más cercana (contando su tamaño) dentro de su alcance
+function cercana(p) {
+  let mejor = -1, min = 0;
+  ESTELAS.forEach((e, i) => { const d = Math.hypot(p.x - e.x, p.z - e.z) - e.rango; if (d < min) { min = d; mejor = i; } });
+  return mejor;
+}
+// dónde aparece quien toca un rombo: delante de la estela
+const frente = e => mundo(e.u, e.v - e.r - 1.3);
 
 /* ---------- Escena ---------- */
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -114,7 +120,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 document.body.prepend(renderer.domElement);
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x0a1a30);
-escena.fog = new THREE.Fog(0x0a1a30, 14, 46);
+escena.fog = new THREE.Fog(0x0a1a30, 26, 62);
 const camara = new THREE.PerspectiveCamera(48, 1, .1, 100);
 escena.add(new THREE.HemisphereLight(0x8fc4ff, 0x0b1020, 1.15));
 const luna = new THREE.DirectionalLight(0x9fd0ff, .9); luna.position.set(-6, 10, 8); escena.add(luna);
@@ -125,39 +131,38 @@ const roca = color => new THREE.MeshStandardMaterial({ color, roughness: 1, flat
 const luz = color => new THREE.MeshBasicMaterial({ color, fog: false });
 const malla = (geo, mat, x = 0, y = 0, z = 0, padre = escena) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); padre.add(m); return m; };
 const piedra = new THREE.DodecahedronGeometry(1, 0), cono = new THREE.ConeGeometry(1, 1, 6), caja = new THREE.BoxGeometry(1, 1, 1);
-const LARGO = xDe(ESTELAS.length - 1) + 12;
-
 // muchas rocas iguales en una sola llamada de dibujo
 function campo(geo, mat, n, poner) {
   const im = new THREE.InstancedMesh(geo, mat, n), o = new THREE.Object3D();
   for (let i = 0; i < n; i++) { poner(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
   escena.add(im);
 }
-// pilares y estalactitas en tres planos de profundidad
-for (const [z, color, n, ancho] of [[-7, 0x1b3556, 46, .8], [-14, 0x142a48, 50, 1.5], [-24, 0x10223c, 44, 2.6]]) {
+const enAro = (o, a, d, y) => o.position.set(Math.cos(a) * d, y, Math.sin(a) * d);
+const disco = (r, color, y, x = 0, z = 0) => malla(new THREE.CylinderGeometry(r, r, .2, 40), roca(color), x, y, z);
+// suelo, borde y paredes de la cueva
+disco(RADIO + 1.5, 0x1d3453, -.12);
+disco(RADIO + 9, 0x0b1728, -.3);
+for (const [d, color, n, alto] of [[RADIO + 2.4, 0x2b4c74, 90, 2.6], [RADIO + 6, 0x1b3252, 80, 5], [RADIO + 11, 0x12233d, 60, 8]])
   campo(cono, roca(color), n, (o, i) => {
-    const alto = entre(3, 10) * (1 - z / 40), techo = i % 2;
-    o.position.set(-12 + (i / n) * (LARGO + 20) + entre(-2, 2), techo ? 11 - z * .22 - alto / 2 : -4 + alto / 2, z + entre(-2, 2));
-    o.rotation.set(techo ? Math.PI : 0, entre(0, 6), entre(-.08, .08));
-    o.scale.set(ancho * entre(.6, 1.6), alto, ancho * entre(.6, 1.4));
+    const a = i / n * Math.PI * 2 + entre(-.04, .04), h = entre(.5, 1.3) * alto;
+    // las paredes del lado de la cámara quedan bajas para no tapar
+    const delante = Math.max(0, Math.cos(a - (Math.PI / 2 - GIRO)));
+    const h2 = h * (1 - delante * .75);
+    enAro(o, a, d + entre(-1, 1), h2 / 2 - .2);
+    o.rotation.set(entre(-.1, .1), entre(0, 6), entre(-.1, .1));
+    o.scale.set(entre(1, 2), h2, entre(1, 2));
   });
-}
-// primer plano oscuro, apenas asoma por abajo
-campo(piedra, roca(0x050b14), 50, (o, i) => { o.position.set(-8 + i * LARGO / 46, entre(-5.3, -4.6), entre(3.5, 5)); o.rotation.set(entre(0, 3), entre(0, 3), 0); o.scale.set(entre(.8, 2), entre(.7, 1.4), 1); });
-// cristales
+// piedritas y cristales sueltos
+campo(piedra, roca(0x3a5d86), 130, o => { enAro(o, entre(0, 6.3), Math.sqrt(azar()) * RADIO, .02); o.rotation.set(entre(0, 3), entre(0, 3), 0); o.scale.setScalar(entre(.06, .26)); });
 for (const color of [0x4fd8ff, 0x8f7bff, 0x3fd29a])
-  campo(cono, luz(color), 24, o => { o.position.set(entre(-6, LARGO), entre(-.9, .4), entre(-6, -3)); o.rotation.set(entre(-.5, .5), 0, entre(-.7, .7)); o.scale.set(entre(.07, .2), entre(.4, 1.2), entre(.07, .2)); });
-// piso y plataformas
-const matPiso = roca(0x223b5c), matBorde = roca(0x3d6288);
-for (const [a, b, h] of PISOS) {
-  malla(caja, matPiso, (a + b) / 2, h - 2.2, -.6).scale.set(b - a, 4, 3.6);
-  malla(caja, matBorde, (a + b) / 2, h - .1, -.6).scale.set(b - a + .12, .2, 3.75);
-  for (let x = a + .5; x < b - .4; x += entre(.7, 1.4)) malla(piedra, matPiso, x, h - entre(.5, 2.4), 1.15).scale.setScalar(entre(.2, .55));
+  campo(cono, luz(color), 40, o => { enAro(o, entre(0, 6.3), entre(RADIO - 2, RADIO + 2), .35); o.rotation.set(entre(-.4, .4), 0, entre(-.4, .4)); o.scale.set(entre(.1, .24), entre(.6, 1.6), entre(.1, .24)); });
+// senderos de piedras claras desde la salida hasta cada lugar
+const pasos = [];
+for (const e of ESTELAS) {
+  const d = Math.hypot(e.x - SALIDA.x, e.z - SALIDA.z);
+  for (let k = 1.5; k < d - e.r - .6; k += 1.3) pasos.push([SALIDA.x + (e.x - SALIDA.x) * k / d, SALIDA.z + (e.z - SALIDA.z) * k / d]);
 }
-for (const [a, b, h] of PLATAFORMAS) {
-  malla(caja, matBorde, (a + b) / 2, h - .14, 0).scale.set(b - a, .28, 1.5);
-  malla(cono, matPiso, (a + b) / 2, h - .7, 0).scale.set((b - a) * .4, -.9, .6);
-}
+campo(new THREE.CylinderGeometry(1, 1, .06, 7), roca(0x4a77a8), pasos.length, (o, i) => { o.position.set(pasos[i][0] + entre(-.2, .2), .02, pasos[i][1] + entre(-.2, .2)); o.rotation.set(0, entre(0, 6), 0); o.scale.setScalar(entre(.22, .34)); });
 
 // cartel de texto dibujado en un canvas
 function cartel(texto) {
@@ -181,36 +186,108 @@ function brillo(color, tam, padre, x = 0, y = 0, z = 0) {
   s.scale.setScalar(tam); s.position.set(x, y, z); padre.add(s); return s;
 }
 
-// estelas: piedra tallada con un cristal que flota; la primera lleva una barra con discos y la última es un banco
-const cristales = ESTELAS.map((e, i) => {
-  const g = new THREE.Group(); g.position.set(xDe(i), 0, -1.3); escena.add(g);
-  const gris = roca(0x52708f);
-  if (i === ESTELAS.length - 1) {
-    const hierro = roca(0x8fa9cc);
-    malla(caja, hierro, 0, .6, 0, g).scale.set(2.6, .16, .8);
-    malla(caja, hierro, 0, 1.25, -.38, g).scale.set(2.6, .14, .1);
-    for (const x of [-1.15, 1.15]) { malla(caja, hierro, x, .3, 0, g).scale.set(.12, .6, .7); malla(caja, hierro, x, .95, -.38, g).scale.set(.12, .7, .12); }
-  } else {
-    malla(new THREE.CylinderGeometry(.85, 1, 2, 7), gris, 0, 1, 0, g).scale.z = .35;
-    malla(new THREE.SphereGeometry(.85, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), gris, 0, 2, 0, g).scale.z = .35;
+const aro = (r, color, padre, y = .08) => { const a = malla(new THREE.TorusGeometry(r, .08, 6, 60), luz(color), 0, y, 0, padre); a.rotation.x = Math.PI / 2; return a; };
+const gris = roca(0x52708f), oscura = roca(0x2c3f63), bola = new THREE.SphereGeometry(1, 14, 10), cil = new THREE.CylinderGeometry(1, 1, 1, 10);
+const vivos = [];   // lo que se anima: (tiempo, jugador, despierto) => {}
+
+// JEFE: un coloso de piedra que levanta una barra con los discos de MaxOrden
+function coloso(g) {
+  const piel = roca(0x39527d), cuerpoJ = new THREE.Group(); g.add(cuerpoJ);
+  for (const l of [-1, 1]) malla(caja, oscura, l * .9, .7, 0, cuerpoJ).scale.set(1.1, 1.4, 1.2);
+  malla(piedra, piel, 0, 2.8, 0, cuerpoJ).scale.set(2.2, 1.9, 1.5);
+  malla(piedra, gris, 0, 4.9, .25, cuerpoJ).scale.set(1.05, .95, 1);
+  for (const l of [-1, 1]) {
+    malla(bola, luz(0xffd879), l * .38, 4.95, 1.14, cuerpoJ).scale.set(.2, .13, .1);
+    const cuerno = malla(cono, gris, l * .85, 5.85, .1, cuerpoJ); cuerno.scale.set(.3, 1.2, .3); cuerno.rotation.z = -l * .6;
   }
-  if (i === 0) {
-    const barra = new THREE.Group(); barra.position.set(0, 1.25, .5); g.add(barra);
-    malla(caja, roca(0xaeb8cc), 0, 0, 0, barra).scale.set(2, .07, .07);
-    [[-.55, .55, AMARILLO], [-.38, .43, 0x11865a], [-.22, .32, 0xe2e4de], [.22, .32, 0xe2e4de], [.38, .43, 0x11865a], [.55, .55, AMARILLO]]
-      .forEach(([x, r, c]) => malla(new THREE.CylinderGeometry(r, r, .13, 20), roca(c), x, 0, 0, barra).rotation.z = Math.PI / 2);
+  const pesa = new THREE.Group(); cuerpoJ.add(pesa);
+  malla(caja, roca(0xaeb8cc), 0, 0, 0, pesa).scale.set(8.4, .22, .22);
+  for (const l of [-1, 1]) {
+    [[3.1, 1.25, AMARILLO], [3.55, 1, 0x11865a], [3.95, .75, 0xe2e4de]].forEach(([x, r, c]) => malla(new THREE.CylinderGeometry(r, r, .34, 24), roca(c), l * x, 0, 0, pesa).rotation.z = Math.PI / 2);
+    malla(bola, piel, l * 2.2, 0, 0, pesa).scale.setScalar(.6);
   }
-  const k = malla(new THREE.OctahedronGeometry(.32), luz(e.c), 0, 3.5, 0, g);
-  k.scale.y = 1.6;
-  brillo(e.c, 2.6, k);
-  const n = cartel(e.n); n.position.set(0, 4.45, 0); g.add(n);
+  const brazos = [-1, 1].map(l => { const b = malla(cil, piel, 0, 0, 0, cuerpoJ); return [b, l]; });
+  vivos.push((t, p, despierto) => {
+    const sube = despierto ? 6.9 + Math.sin(t * 2.2) * .5 : 2.9;
+    pesa.position.y += (sube - pesa.position.y) * .06;
+    pesa.position.z = 1.7 - (pesa.position.y - 2.9) * .4;
+    brazos.forEach(([b, l]) => {
+      const a = new THREE.Vector3(l * 1.8, 3.3, 0), z = new THREE.Vector3(l * 2.2, pesa.position.y, pesa.position.z), d = z.clone().sub(a);
+      b.position.copy(a).addScaledVector(d, .5); b.scale.set(.42, d.length(), .42);
+      b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    });
+  });
+  pesa.position.y = 2.9;
+}
+// JEFE MENOR ScoutMe: un vigía con un catalejo que te sigue y una pelota que lo orbita
+function vigia(g) {
+  malla(cil, oscura, 0, 1.3, 0, g).scale.set(.8, 2.6, .8);
+  const cabeza = new THREE.Group(); cabeza.position.y = 3.3; g.add(cabeza);
+  malla(piedra, roca(0x3f6ea8), 0, 0, 0, cabeza).scale.set(1.15, 1, 1.15);
+  const tubo = malla(cil, roca(0xcfe0f5), 0, .1, 1.45, cabeza); tubo.scale.set(.34, 1.4, .34); tubo.rotation.x = Math.PI / 2;
+  malla(bola, luz(0x7cc4ff), 0, .1, 2.18, cabeza).scale.set(.3, .3, .1);
+  const pelota = malla(new THREE.IcosahedronGeometry(.45, 0), roca(0xf0f4ff), 0, 1, 0, g);
+  vivos.push((t, p, despierto, e) => {
+    cabeza.rotation.y = despierto ? Math.atan2(p.x - e.x, p.z - e.z) : Math.sin(t * .6) * 1.2;
+    pelota.position.set(Math.cos(t * 1.4) * 2.3, 1 + Math.abs(Math.sin(t * 2.8)), Math.sin(t * 1.4) * 2.3);
+    pelota.rotation.x = t * 3;
+  });
+}
+// JEFE MENOR detector: un ojo flotante con dos mitades, rodeado de "fotos" que escanea
+function ojo(g) {
+  const todo = new THREE.Group(); todo.position.y = 3; g.add(todo);
+  const media = (inicio, mat) => malla(new THREE.SphereGeometry(1.5, 20, 14, inicio, Math.PI), mat, 0, 0, 0, todo);
+  media(0, roca(0xe8ecf8)); media(Math.PI, roca(0x6a4fb0));
+  const iris = malla(bola, luz(0xc59bff), 0, 0, 1.42, todo); iris.scale.set(.6, .6, .18);
+  malla(bola, luz(0x120a24), 0, 0, 1.58, todo).scale.set(.27, .27, .12);
+  const fotos = [0x4fd8ff, 0xffd879, 0x3fd29a, 0xff8fb0].map(c => malla(caja, luz(c), 0, 0, 0, todo));
+  fotos.forEach(f => f.scale.set(.8, .6, .05));
+  const rayo = aro(2.2, 0xc59bff, g, 1);
+  vivos.push((t, p, despierto, e) => {
+    todo.position.y = 3 + Math.sin(t * 1.7) * .25;
+    todo.rotation.y = despierto ? Math.atan2(p.x - e.x, p.z - e.z) : Math.sin(t * .5) * .8 + GIRO;
+    fotos.forEach((f, i) => { const a = t * .9 + i * Math.PI / 2; f.position.set(Math.cos(a) * 2.4, Math.sin(a * 2) * .5, Math.sin(a) * 2.4); f.rotation.y = -a; });
+    rayo.position.y = despierto ? 1 + (Math.sin(t * 3) + 1) * 1.8 : .1;
+  });
+}
+function banco(g) {
+  const hierro = roca(0x8fa9cc), b = new THREE.Group(); b.rotation.y = GIRO; g.add(b);
+  malla(caja, hierro, 0, .6, 0, b).scale.set(2.6, .16, .8);
+  malla(caja, hierro, 0, 1.25, -.38, b).scale.set(2.6, .14, .1);
+  for (const x of [-1.15, 1.15]) { malla(caja, hierro, x, .3, 0, b).scale.set(.12, .6, .7); malla(caja, hierro, x, .95, -.38, b).scale.set(.12, .7, .12); }
+}
+const JEFES = { maxorden: [coloso, 9.6], scoutme: [vigia, 5.8], detector: [ojo, 6] };
+const cristales = ESTELAS.map(e => {
+  const g = new THREE.Group(); g.position.set(e.x, 0, e.z); escena.add(g);
+  let alto = 3;
+  if (e.jefe) {
+    const [armar, h] = JEFES[e.jefe]; alto = h;
+    const figura = new THREE.Group(); figura.rotation.y = e.jefe === 'maxorden' ? GIRO : 0; g.add(figura); armar(figura);
+    disco(e.rango - 1, 0x162947, .0, e.x, e.z);
+    aro(e.rango - 1, e.c, g); if (e.jefe === 'maxorden') aro(e.rango - .4, e.c, g);
+    const n = e.jefe === 'maxorden' ? 8 : 5;   // antorchas alrededor de la arena
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + .3, x = Math.cos(a) * (e.rango - 1), z = Math.sin(a) * (e.rango - 1);
+      malla(cil, oscura, x, .6, z, g).scale.set(.12, 1.2, .12);
+      brillo(e.c, 1.3, malla(bola, luz(e.c), x, 1.35, z, g));
+      g.children.at(-1).scale.setScalar(.14);
+    }
+  } else if (e.banco) banco(g);
+  else {
+    const lapida = new THREE.Group(); lapida.rotation.y = GIRO; g.add(lapida);
+    malla(new THREE.CylinderGeometry(.7, .85, 1.5, 7), gris, 0, .75, 0, lapida).scale.z = .4;
+    malla(new THREE.SphereGeometry(.7, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), gris, 0, 1.5, 0, lapida).scale.z = .4;
+  }
+  const k = e.jefe ? null : malla(new THREE.OctahedronGeometry(.28), luz(e.c), 0, 2.7, 0, g);
+  if (k) { k.scale.y = 1.6; brillo(e.c, 2.2, k); }
+  const n = cartel(e.n); n.position.set(0, e.jefe ? alto : 3.6, 0); n.scale.multiplyScalar(e.jefe === 'maxorden' ? 1.6 : e.jefe ? 1.15 : .8); n.material.depthTest = false; g.add(n);
   return k;
 });
-const faro = new THREE.PointLight(0xffffff, 18, 12); escena.add(faro);
+const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 
 // el personaje: una luciérnaga propia
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
-const oscuro = roca(0x26365a), bola = new THREE.SphereGeometry(1, 14, 10);
+const oscuro = roca(0x26365a);
 malla(bola, luz(0xffd879), -.16, .36, 0, cuerpo).scale.set(.33, .29, .29);
 malla(bola, oscuro, .12, .55, 0, cuerpo).scale.set(.24, .25, .24);
 malla(bola, oscuro, .24, .88, 0, cuerpo).scale.setScalar(.27);
@@ -231,29 +308,30 @@ const lampara = new THREE.PointLight(0xffd879, 14, 9); lampara.position.set(0, .
 
 // motas de luz
 const N = 420, motas = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) motas.set([entre(-10, LARGO), entre(-2, 9), entre(-10, 3)], i * 3);
+for (let i = 0; i < N; i++) motas.set([entre(-RADIO, RADIO), entre(.3, 8), entre(-RADIO, RADIO)], i * 3);
 const geoMotas = new THREE.BufferGeometry(); geoMotas.setAttribute('position', new THREE.BufferAttribute(motas, 3));
 const polvo = new THREE.Points(geoMotas, new THREE.PointsMaterial({ map: halo, color: 0xbfe4ff, size: .22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 escena.add(polvo);
 
 /* ---------- Juego ---------- */
-const nuevo = x => ({ x, y: 0, vx: 0, vy: 0, saltos: 2, piso: true });
-let p = nuevo(0), seguro = 0, cerca = -1, jugando = false, mira = 1, antes = 0;
-const vistas = new Set(), entrada = { izq: 0, der: 0, salto: false };
+let p = { ...SALIDA }, cerca = -1, jugando = false, rumbo = 0, antes = 0, destino = null;
+const vistas = new Set(), teclas = new Set();
 
 const rombos = ESTELAS.map((e, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.title = e.n; b.setAttribute('aria-label', 'Ir a ' + e.n);
-  b.onclick = () => { empezar(); p = nuevo(xDe(i)); seguro = p.x; b.blur(); };
+  if (e.jefe) b.className = 'grande';
+  b.onclick = () => { empezar(); p = frente(e); destino = null; teclas.clear(); b.blur(); };
   $('#mapa').append(b); return b;
 });
-const TOTAL = ESTELAS.length - 1;   // el banco no cuenta como proyecto
-const contar = () => $('#cuenta').textContent = `${[...vistas].filter(i => i < TOTAL).length} de ${TOTAL} descubiertos`;
+const TOTAL = ESTELAS.filter(e => !e.banco).length;
+const contar = () => $('#cuenta').textContent = `${[...vistas].filter(i => !ESTELAS[i].banco).length} de ${TOTAL} descubiertos`;
 contar();
 
 function placa(i) {
-  const el = $('#placa');
+  const el = $('#placa'), cartelJefe = $('#jefe');
   el.classList.toggle('oculta', i < 0);
   rombos.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  cartelJefe.hidden = true;
   if (i < 0) return;
   const e = ESTELAS[i], crear = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
   const fila = crear('div', ''); fila.className = 'fila';
@@ -263,80 +341,91 @@ function placa(i) {
     fila.append(a);
   }
   el.replaceChildren(crear('small', e.tipo), crear('h2', e.n), crear('p', e.t), fila);
+  // presentación de jefe, solo la primera vez
+  if (e.jefe && !vistas.has(i)) {
+    cartelJefe.querySelector('b').textContent = e.n;
+    cartelJefe.querySelector('span').textContent = e.tipo;
+    void cartelJefe.offsetWidth; cartelJefe.hidden = false;
+  }
   vistas.add(i); rombos[i].classList.add('visto'); contar();
 }
+$('#jefe').addEventListener('animationend', () => $('#jefe').hidden = true);
 
 function empezar() { jugando = true; $('#inicio').hidden = true; }
 $('#entrar').disabled = false; $('#entrar').textContent = 'Entrar a la cueva';
 $('#entrar').onclick = () => { empezar(); $('#entrar').blur(); };
 
-const TECLAS = { ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der', Space: 'salto', ArrowUp: 'salto', KeyW: 'salto' };
-const apretar = (k, si) => { if (k === 'salto') { if (si) entrada.salto = true; } else entrada[k] = si ? 1 : 0; };
-addEventListener('keydown', e => {
-  const k = TECLAS[e.code];
-  // con un botón o enlace enfocado, el espacio es para ese control
-  if (!k || !jugando || (e.code === 'Space' && e.target.closest?.('a, button'))) return;
-  e.preventDefault();
-  if (!(e.repeat && k === 'salto')) apretar(k, true);
-});
-addEventListener('keyup', e => { const k = TECLAS[e.code]; if (k) apretar(k, false); });
-addEventListener('blur', () => { entrada.izq = entrada.der = 0; });
-document.querySelectorAll('.tactil button').forEach(b => {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); empezar(); apretar(b.dataset.k, true); });
-  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => apretar(b.dataset.k, false));
-});
+const TECLAS = { ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der', ArrowUp: 'arr', KeyW: 'arr', ArrowDown: 'aba', KeyS: 'aba' };
+addEventListener('keydown', e => { const k = TECLAS[e.code]; if (k && jugando) { e.preventDefault(); teclas.add(k); destino = null; } });
+addEventListener('keyup', e => teclas.delete(TECLAS[e.code]));
+addEventListener('blur', () => { teclas.clear(); destino = null; });
+
+// mantener apretado el suelo: camina hacia ahí (sirve para mouse y dedo)
+const rayo = new THREE.Raycaster(), suelo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), lienzo = renderer.domElement;
+let dedo = null;
+const apuntar = e => dedo = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+lienzo.addEventListener('pointerdown', e => { empezar(); lienzo.setPointerCapture(e.pointerId); apuntar(e); });
+lienzo.addEventListener('pointermove', e => { if (dedo) apuntar(e); });
+for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, () => dedo = null);
 
 function medir() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h);
-  camara.aspect = w / h; camara.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix();
 }
 addEventListener('resize', medir); medir();
 
+const foco = new THREE.Vector3(SALIDA.x, 0, SALIDA.z), punto = new THREE.Vector3();
 function paso(ms) {
   const dt = Math.min(.033, (ms - antes) / 1000 || .016), t = ms / 1000; antes = ms;
-  if (jugando) p = avanzar(p, entrada, dt);
-  entrada.salto = false;
-  if (p.piso) { const piso = PISOS.find(([a, b, h]) => h === p.y && p.x > a + .8 && p.x < b - .8); if (piso) seguro = p.x; }
-  if (p.y < -7) p = nuevo(seguro);          // cayó al pozo: vuelve al último lugar firme
+  if (dedo) { rayo.setFromCamera(dedo, camara); if (rayo.ray.intersectPlane(suelo, punto)) destino = { x: punto.x, z: punto.z }; }
+  // teclas en coordenadas de pantalla, giradas al mundo
+  const u = teclas.has('der') - teclas.has('izq'), v = teclas.has('arr') - teclas.has('aba');
+  let { x: dx, z: dz } = mundo(u, v);
+  if (!u && !v && destino) {
+    dx = destino.x - p.x; dz = destino.z - p.z;
+    if (Math.hypot(dx, dz) < .2) { dx = dz = 0; destino = null; }
+  }
+  const anda = jugando && (dx || dz);
+  if (anda) { p = avanzar(p, dx, dz, dt); rumbo = Math.atan2(-dz, dx); }
 
-  const i = ESTELAS.findIndex((_, n) => Math.abs(p.x - xDe(n)) < 2.3);
+  const i = cercana(p);
   if (jugando && i !== cerca) placa(cerca = i);
 
-  if (p.vx) mira = Math.sign(p.vx);
-  bicho.position.set(p.x, p.y, 0);
-  cuerpo.rotation.y += ((mira > 0 ? -.35 : Math.PI + .35) - cuerpo.rotation.y) * .2;
-  cuerpo.position.y = quieto ? 0 : p.piso ? Math.abs(Math.sin(t * 10)) * (p.vx ? .08 : .015) : .05;
-  alas.forEach((a, n) => a.rotation.x = (n ? 1 : -1) * (p.piso ? .15 : Math.sin(t * 45) * .7));
-  cristales.forEach((k, n) => { if (!quieto) { k.rotation.y = t + n; k.position.y = 3.5 + Math.sin(t * 1.6 + n) * .16; } });
-  faro.position.set(xDe(Math.max(0, Math.min(ESTELAS.length - 1, Math.round((p.x - 4) / PASO)))), 3, .2);
-  faro.color.setHex(ESTELAS[Math.max(0, Math.min(ESTELAS.length - 1, Math.round((p.x - 4) / PASO)))].c);
+  bicho.position.set(p.x, 0, p.z);
+  cuerpo.rotation.y += Math.atan2(Math.sin(rumbo - cuerpo.rotation.y), Math.cos(rumbo - cuerpo.rotation.y)) * .2;
+  cuerpo.position.y = quieto ? 0 : anda ? Math.abs(Math.sin(t * 11)) * .18 : Math.sin(t * 2) * .03;
+  alas.forEach((a, n) => a.rotation.x = (n ? 1 : -1) * (anda ? Math.sin(t * 45) * .7 : .15));
+  cristales.forEach((k, n) => { if (k && !quieto) { k.rotation.y = t + n; k.position.y = 2.7 + Math.sin(t * 1.6 + n) * .16; } });
+  vivos.forEach((mover, n) => { const e = ESTELAS[n]; mover(quieto ? 0 : t, p, cerca === n, e); });
+  const f = ESTELAS[cerca];
+  faro.visible = !!f;
+  if (f) { faro.position.set(f.x + 2, 5, f.z + 2); faro.color.setHex(f.c); }
   if (!quieto) polvo.position.y = Math.sin(t * .25) * .6;
 
-  // en pantalla angosta la cámara se aleja para que entre la estela
-  const lejos = camara.aspect < .8 ? 17 : camara.aspect < 1.2 ? 14 : 11;
-  const metaX = p.x + mira * 1.2, metaY = Math.max(2, p.y * .5 + 2);
-  camara.position.x += (metaX - camara.position.x) * Math.min(1, dt * 5);
-  camara.position.y += (metaY + 1 - camara.position.y) * Math.min(1, dt * 4);
-  camara.position.z = lejos;
-  // con la placa abajo, la escena sube para que no la tape
-  camara.lookAt(camara.position.x - mira * .25, camara.position.y - (camara.aspect < .8 ? 2.6 : 1.4), 0);
+  // cámara desde arriba en diagonal; frente a un jefe se aleja
+  const angosta = camara.aspect < .8 ? 1.45 : camara.aspect < 1.2 ? 1.2 : 1;
+  const lejos = angosta * (f?.jefe ? 1.3 : 1);
+  const meta = f?.jefe ? { x: (p.x + f.x) / 2, z: (p.z + f.z) / 2 } : p;
+  foco.x += (meta.x - foco.x) * Math.min(1, dt * 3); foco.z += (meta.z - foco.z) * Math.min(1, dt * 3);
+  foco.y += (lejos - foco.y) * Math.min(1, dt * 2);
+  const k = foco.y || 1, atras = mundo(0, -12 * k);
+  camara.position.set(foco.x + atras.x, 13 * k, foco.z + atras.z);
+  camara.lookAt(foco.x, (camara.aspect < .8 ? -1.5 : .5) + (f?.jefe ? 1.6 : 0), foco.z);
+  escena.fog.near = 22 * k; escena.fog.far = 58 * k;
   renderer.render(escena, camara);
 }
-camara.position.set(1, 3, 14);
+foco.y = 1;
 renderer.setAnimationLoop(paso);
 
-window.juego = { ir: x => { empezar(); p = nuevo(x); }, estado: () => ({ ...p, cerca, vistas: vistas.size }), xDe, entrada };
+window.juego = { adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, ir: i => { empezar(); p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
 
 // Autoprueba: abrir juego.html?test y mirar la consola
 if (location.search === '?test') {
-  const nada = { izq: 0, der: 0, salto: false };
-  const correr = (q, e, seg, saltarEn = []) => { for (let f = 0; f < seg * 60; f++) q = avanzar(q, { ...e, salto: saltarEn.includes(f) }, 1 / 60); return q; };
-  console.assert(correr(nuevo(0), nada, 1).y === 0, 'parado en el piso no se cae');
-  const borde = PISOS[1][1];
-  console.assert(correr(nuevo(borde - .5), { ...nada, der: 1 }, 1).y < -3, 'sin saltar cae al pozo');
-  console.assert(correr(nuevo(borde - .5), { ...nada, der: 1 }, 1, [0]).y >= 0, 'con un salto cruza el pozo');
-  console.assert(PLATAFORMAS.every(([, , h]) => h < SALTO * SALTO / (2 * GRAVEDAD)), 'plataformas al alcance');
+  console.assert(avanzar({ x: 0, z: 0 }, 1, 0, .1).x > 0, 'se mueve');
+  console.assert(Math.hypot(...Object.values(avanzar({ x: RADIO, z: 0 }, 1, 1, 1))) <= RADIO + .001, 'no sale de la cueva');
+  const m = ESTELAS[0];
+  console.assert(Math.hypot(avanzar(m, 0, 0, .1).x - m.x, avanzar(m, 0, 0, .1).z - m.z) >= m.r, 'no atraviesa al jefe');
+  ESTELAS.forEach((e, i) => console.assert(cercana(frente(e)) === i && Math.hypot(e.x, e.z) < RADIO, 'se llega a ' + e.n));
   console.log('Autoprueba terminada');
 }
 </script>
