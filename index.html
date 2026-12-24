@@ -4,85 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maximo Alvarado, programador</title>
-<meta name="description" content="Un portafolio con seis errores de CSS. Arreglalos para conocer mi trabajo.">
+<meta name="description" content="Un portafolio con cinco errores de CSS. Arreglalos para conocer mi trabajo.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Schibsted+Grotesk:wght@400;600&display=swap">
 <style>
-/* Paleta: los colores que el navegador trae de fábrica */
-:root {
-  --enlace: #0000ee;
-  --visitado: #551a8b;
-  --marcado: #ffe600;
-  --boton: #e4e4ea;
-}
+:root { --tinta: #0b0524; --marcado: #ffe600; }
 * { box-sizing: border-box; }
-body { margin: 0; padding-bottom: 5rem; font: 1.125rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; color: #000; background: #fff; }
-p { max-width: 62ch; margin: 0 0 1em; }
+html { background: var(--tinta); }
+body { margin: 0; padding-bottom: 4.5rem; font: 1.125rem/1.55 "Schibsted Grotesk", system-ui, sans-serif; color: #fff; overflow-x: hidden; }
+p { max-width: 58ch; margin: 0 0 1em; }
+section > p, .contenido p, section ul:not(.bolas) { text-shadow: 0 0 .25em var(--tinta), 0 0 .7em var(--tinta); }
+#cielo, #chispas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#cielo { z-index: -1; }
+#chispas { z-index: 20; pointer-events: none; }
 
 section {
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 6vw, 6rem);
-  transition: background-color .45s, color .45s;
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(3rem, 8vw, 7rem) clamp(1.25rem, 6vw, 6rem);
 }
-h1, h2 { font-family: Anybody, Impact, sans-serif; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(3.2rem, 14.5vw, 15rem); line-height: .95; font-weight: 900; font-stretch: 100%; transform-origin: 0 100%; margin: clamp(2.5rem, 8vw, 6rem) 0 2rem; }
-h2 { font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1; font-weight: 800; font-stretch: 75%; margin-bottom: 1.75rem; }
+/* Señal perdida: una capa oscura con líneas que el arreglo se traga hacia el control */
+section::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: repeating-linear-gradient(#0000 0 3px, #0009 3px 5px), #07031ad0;
+  clip-path: circle(0 at var(--x, 20%) var(--y, 20%));
+  transition: clip-path .9s cubic-bezier(.7, 0, .2, 1);
+}
+section.rota::before { clip-path: circle(150vmax at var(--x, 20%) var(--y, 20%)); }
+#inicio::before { opacity: .45; }
 
-/* :where() no suma especificidad, así section.rota puede pisar estos estilos */
-:where(#inicio, #contacto) { background: var(--enlace); color: #fff; }
-:where(#sobre-mi) { background: var(--marcado); }
-:where(#proyecto) { background: var(--visitado); color: #fff; }
-:where(#registro) { background: var(--boton); }
+h1, h2 { font-family: Anybody, Impact, sans-serif; margin: 0; }
+section.rota :is(h1, h2) { text-shadow: -.06em 0 #ff2d6fcc, .06em 0 #19e3ffcc; }
+h1 { font-size: clamp(3.4rem, 14vw, 14rem); line-height: .92; font-weight: 900; font-stretch: 90%; transform-origin: 0 100%; margin: clamp(2rem, 7vw, 5rem) 0 2rem; }
+h1 .palabra { display: block; white-space: nowrap; }
+h1 .letra { display: inline-block; transform-origin: 50% 85%; }
+h2 { font-size: clamp(2.4rem, 8vw, 7rem); line-height: 1; font-weight: 900; margin-bottom: 1.75rem; text-wrap: balance; }
+section:not(.rota) h1 { transition: rotate 1.1s cubic-bezier(.2, 2.2, .35, 1); }
 
-#sobre-mi .contenido p { font-size: clamp(1.4rem, 3vw, 2.4rem); line-height: 1.3; max-width: 34ch; }
-
-/* Panel con la línea de CSS que hay que corregir */
-.arreglo { background: #000; color: #fff; padding: 1.1rem 1.25rem; max-width: 40rem; margin-bottom: 2.5rem; font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+.arreglo { width: 100%; max-width: 40rem; margin-bottom: 2.5rem; padding: 1.2rem 1.4rem; border-radius: 1.1rem; background: #0b0524f0; box-shadow: 0 0 0 2px var(--marcado), 0 0 3rem #ffe60055; transition: box-shadow .6s; }
+section:not(.rota) .arreglo { box-shadow: 0 0 0 2px #ffffff40; }
 .arreglo label { display: block; font-weight: 600; margin-bottom: .5rem; }
-.arreglo .linea { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-family: ui-monospace, Consolas, monospace; font-size: 1rem; }
-.arreglo input { flex: 1 1 11rem; min-width: 0; height: 44px; margin: 0; accent-color: var(--marcado); cursor: grab; }
-.arreglo output { min-width: 5.5ch; }
-.arreglo select { min-height: 44px; padding: 0 .75rem; font: inherit; color: #000; background: var(--marcado); border: 0; }
+.linea { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-family: ui-monospace, Consolas, monospace; font-size: 1rem; }
+.linea output { min-width: 5.5ch; color: var(--marcado); }
+.linea input { flex: 1 1 9rem; min-width: 0; height: 44px; margin: 0; appearance: none; background: none; cursor: grab; }
+.linea input:active { cursor: grabbing; }
+.linea input::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: linear-gradient(90deg, #19e3ff, #b14bff, #ff2d6f, #ffe600); }
+.linea input::-moz-range-track { height: 8px; border-radius: 9px; background: linear-gradient(90deg, #19e3ff, #b14bff, #ff2d6f, #ffe600); }
+.linea input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 50%; background: var(--marcado); border: 5px solid var(--tinta); box-shadow: 0 0 0 2px var(--marcado), 0 0 1.4rem var(--marcado); }
+.linea input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--marcado); border: 5px solid var(--tinta); box-shadow: 0 0 0 2px var(--marcado), 0 0 1.4rem var(--marcado); }
+.linea select { min-height: 44px; padding: 0 .75rem; font: inherit; font-weight: 700; color: #000; background: var(--marcado); border: 0; border-radius: .6rem; cursor: pointer; }
 
-.ficha { position: relative; max-width: 60rem; }
-.ficha article { background: #fff; color: #000; padding: clamp(1.5rem, 4vw, 3.5rem); }
-.ficha h3 { font-size: 1.25rem; margin: 1.75rem 0 .35rem; }
-.cartel { position: absolute; inset: -1rem; display: grid; place-content: center; padding: 1.5rem; background: var(--marcado); color: #000; rotate: -2deg; text-align: center; font: 800 clamp(1.8rem, 5vw, 3.5rem)/1.05 Anybody, Impact, sans-serif; }
+#inicio > p { font-size: 1.3rem; }
+#sobre-mi .contenido p { font-size: clamp(1.5rem, 3.4vw, 2.9rem); line-height: 1.25; max-width: 32ch; font-weight: 600; }
 
-:where(#tecnologias) ul { display: flex; gap: .1em .6em; list-style: none; margin: 0; padding: 0; color: var(--enlace); font: 800 clamp(1.9rem, 5.5vw, 4.5rem)/1.15 Anybody, Impact, sans-serif; font-stretch: 75%; }
+.ficha { position: relative; max-width: 60rem; perspective: 1100px; }
+.ficha article { position: relative; overflow: hidden; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 1.6rem; background: var(--tinta); box-shadow: 0 0 0 2px #ffffff30, 0 2rem 5rem #0009; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
+.ficha article::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--foil, .25); transition: opacity .4s;
+  background: radial-gradient(circle at var(--mx, 80%) var(--my, 10%), #fff5, #0000 35%), linear-gradient(115deg, #0000 20%, #19e3ff66 35%, #b14bff66 45%, #ff2d6f66 55%, #ffe60066 65%, #0000 80%) var(--mx, 70%) 0 / 250% 100%; }
+.ficha h3 { font-size: 1.25rem; margin: 1.75rem 0 .35rem; color: var(--marcado); }
+.cartel { position: absolute; inset: -1rem; display: grid; place-content: center; padding: 1.5rem; border-radius: 1.6rem; background: var(--marcado); color: #000; rotate: -2deg; text-align: center; font: 900 clamp(1.8rem, 5vw, 3.8rem)/1.05 Anybody, Impact, sans-serif; }
+
+#tecnologias ul { display: flex; gap: .3em .6em; list-style: none; margin: 0; padding: 0; font: 800 clamp(1.7rem, 5vw, 4rem)/1.15 Anybody, Impact, sans-serif; }
 #tecnologias li { flex: none; }
+#tecnologias ul.bolas { position: relative; display: block; height: min(50svh, 32rem); border-radius: 1.6rem; box-shadow: inset 0 0 0 2px #ffffff40; background: #0b052466; overflow: hidden; }
+.bolas li { position: absolute; left: 0; top: 0; display: grid; place-content: center; border-radius: 50%; color: #000; font-size: 1rem; cursor: grab; user-select: none; touch-action: none; will-change: transform; box-shadow: inset -.5rem -.6rem 1.2rem #0004, inset .4rem .5rem 1rem #fff8; }
+.bolas li:active { cursor: grabbing; }
 
-#registro ol { list-style: none; margin: 0 0 1.5rem; padding: 0; max-width: 60rem; }
-#registro li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 2px solid #000; }
-#registro time { font-variant-numeric: tabular-nums; }
+#contacto ul { list-style: none; margin: 0; padding: 0; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+#contacto a { color: inherit; text-decoration-color: var(--marcado); text-decoration-thickness: .12em; text-underline-offset: .2em; }
 
-#contacto ul { list-style: none; margin: 0; padding: 0; line-height: 1.35; overflow-wrap: anywhere; }
-#contacto a { color: inherit; }
-
-/* Sección rota: el HTML sin diseño, como sale del navegador */
-section.rota { background: #fff; color: #000; font-family: "Times New Roman", Times, serif; }
-section.rota :is(h1, h2, ul) { font-family: inherit; font-weight: 700; color: #000; }
-
-.estado { position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem clamp(1.25rem, 6vw, 6rem); background: #000; color: #fff; border-top: 1px solid #fff; }
-.estado p { margin: 0; }
-.estado button { min-height: 44px; padding: 0 1.1rem; font: inherit; font-weight: 600; color: #000; background: var(--marcado); border: 0; cursor: pointer; }
-.estado button:hover { background: #fff; }
-:focus-visible { outline: 3px solid var(--marcado); outline-offset: 3px; box-shadow: 0 0 0 3px #000; }
+.estado { position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; gap: .75rem; padding: .6rem clamp(1rem, 6vw, 6rem); background: #0b0524f2; }
+.estado strong { font: 900 1.7rem/1 Anybody, Impact, sans-serif; font-variant-numeric: tabular-nums; color: var(--marcado); }
+.estado p { margin: 0 auto 0 0; line-height: 1.2; }
+.estado button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 600; line-height: 1.1; border: 0; border-radius: .7rem; cursor: pointer; color: #000; background: var(--marcado); transition: scale .2s; }
+.estado #sonido { color: #fff; background: #ffffff26; }
+.estado button:active { scale: .92; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px #000; }
 
 /* Sin JavaScript la página se ve ya arreglada */
 html:not(.js) :is(.arreglo, .estado) { display: none; }
 
 @media (max-width: 34rem) {
-  #registro li { grid-template-columns: 1fr; gap: 0; }
+  .estado { font-size: .95rem; gap: .5rem; }
+  .estado strong { font-size: 1.35rem; }
+  .estado button { padding: 0 .75rem; }
 }
-@media (prefers-reduced-motion: reduce) { section { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<canvas id="chispas" aria-hidden="true"></canvas>
 <main>
 
 <!--
@@ -93,11 +110,11 @@ html:not(.js) :is(.arreglo, .estado) { display: none; }
 
 <section id="inicio">
   <div class="arreglo">
-    <label for="c1">Esta página tiene seis errores. El primero: mi nombre se cayó. Enderezalo.</label>
+    <label for="c1">Esta página tiene cinco errores. El primero: mi nombre se cayó. Enderezalo.</label>
     <div class="linea"><span>rotate:</span>
       <input id="c1" type="range" min="-12" max="12" step="0.5" data-en="h1" data-prop="rotate" data-unidad="deg" data-mal="-12" data-bien="0" data-margen="0.5"><output for="c1"></output></div>
   </div>
-  <h1>Maximo Alvarado</h1>
+  <h1 aria-label="Maximo Alvarado">Maximo Alvarado</h1>
   <p>Programador. Hago aplicaciones web y arreglo lo que se rompe, empezando por esta página.</p>
 </section>
 
@@ -147,24 +164,6 @@ html:not(.js) :is(.arreglo, .estado) { display: none; }
   </ul>
 </section>
 
-<section id="registro">
-  <div class="arreglo">
-    <label for="c5">Esta parte quedó en espejo. Dala vuelta.</label>
-    <div class="linea"><span>scale:</span>
-      <select id="c5" data-en="#registro .contenido" data-prop="scale" data-mal="-1 1" data-bien="1 1"><option>-1 1</option><option>1 1</option></select></div>
-  </div>
-  <div class="contenido">
-    <h2>Mensajes reales de mis commits</h2>
-    <ol>
-      <li><time datetime="2026-08-24T04:19">24 ago, 04:19</time><span>jaja no andaba la lista de clientes(tengo sueño(estoy loco))</span></li>
-      <li><time datetime="2026-08-24T04:32">24 ago, 04:32</time><span>juro que despues de esto me voy a dormir</span></li>
-      <li><time datetime="2026-08-24T04:42">24 ago, 04:42</time><span>no me fui a dormir, pero mejore la estetica</span></li>
-      <li><time datetime="2026-08-24T05:01">24 ago, 05:01</time><span>lpm son las 5</span></li>
-    </ol>
-    <p>De los 41 commits de GymManager, 35 son de entre la medianoche y las seis de la mañana.</p>
-  </div>
-</section>
-
 <section id="contacto">
   <div class="arreglo">
     <label for="c6">Mi contacto quedó en miniatura. Agrandalo.</label>
@@ -180,37 +179,95 @@ html:not(.js) :is(.arreglo, .estado) { display: none; }
 </main>
 
 <div class="estado">
+  <strong aria-hidden="true"></strong>
   <p role="status"></p>
-  <button type="button"></button>
+  <button type="button" id="sonido" aria-pressed="false">Sonido</button>
+  <button type="button" id="todo"></button>
 </div>
 
+<script id="sombra" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 r, m;       // tamaño y mouse
+uniform float t, p, g;   // tiempo, amanecer (0 a 1), interferencia
+uniform vec3 o[4];       // ondas: x, y, edad en segundos
+float azar(vec2 v) { v = fract(v * vec2(123.34, 456.21)); v += dot(v, v + 45.32); return fract(v.x * v.y); }
+float ruido(vec2 v) {
+  vec2 i = floor(v), f = fract(v); f = f * f * (3. - 2. * f);
+  return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + 1.), f.x), f.y);
+}
+float nube(vec2 v) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * ruido(v); v = v * 2.03 + 17.; a *= .5; } return s; }
+void main() {
+  float a = r.x / r.y;
+  vec2 q = gl_FragCoord.xy / r.y;
+  float brillo = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec2 d = q - o[i].xy * vec2(a, 1.); float l = length(d) + .001;
+    float w = exp(-pow((l - o[i].z * 1.1) * 8., 2.)) * exp(-o[i].z * 1.5);
+    q += d / l * w * .16; brillo += w;
+  }
+  vec2 sol = q;  // el sol recibe las ondas pero no la lupa del cursor
+  vec2 dm = q - m * vec2(a, 1.);
+  q -= dm * exp(-dot(dm, dm) * 10.) * .35;
+  float paso = floor(t * 3.), fila = floor(q.y * 34.);
+  q.x += g * step(.84, azar(vec2(fila, paso))) * (azar(vec2(paso, fila)) - .5) * .4;
+  vec2 s = q * 1.7;
+  float n = nube(s + vec2(t * .06, -t * .04));
+  float f = nube(s + 2.6 * vec2(n, nube(s + 5.2 - t * .05)));
+  vec3 alto  = mix(vec3(.02, .01, .10), vec3(.07, .05, .40), p);
+  vec3 medio = mix(vec3(.07, .02, .28), vec3(.45, .05, .47), p);
+  vec3 bajo  = mix(vec3(.02, .12, .38), vec3(.92, .25, .22), p);
+  float h = clamp(q.y + (f - .45) * .9, 0., 1.);
+  vec3 c = mix(mix(bajo, medio, smoothstep(0., .45, h)), alto, smoothstep(.45, 1., h));
+  c += pow(f, 3.) * mix(vec3(.05, .9, .85), vec3(.8, .25, .35), p) * .9;
+  vec2 e = q * 42., ie = floor(e);
+  float z = azar(ie);
+  c += step(.94, z) * smoothstep(.13, 0., length(fract(e) - .5)) * (.6 + .4 * sin(t * 2. + z * 90.)) * (1. - p);
+  float d = length(sol - vec2(a * .76, mix(-.5, .3, p))) + (f - .45) * .012;
+  c += exp(-d * 3.) * p * vec3(.9, .35, .1) * .7;
+  c = mix(c, mix(vec3(1., .35, .25), vec3(1., .8, .2), smoothstep(.0, .5, sol.y)), smoothstep(.215, .205, d / min(1., a * .9 + .2)) * smoothstep(0., .3, p));
+  c += brillo * vec3(.5, .6, 1.);
+  c += (azar(gl_FragCoord.xy + fract(t)) - .5) * .05;
+  gl_FragColor = vec4(c, 1.);
+}
+</script>
 <script>
+const $ = s => document.querySelector(s);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const titulos = document.querySelectorAll('h2');
 const controles = [...document.querySelectorAll('[data-prop]')];
-const estado = document.querySelector('.estado p');
-const boton = document.querySelector('.estado button');
+const estado = $('.estado p'), hora = $('.estado strong'), boton = $('#todo'), botonSonido = $('#sonido');
 const rotas = () => document.querySelectorAll('section.rota').length;
+const azar = (a, b) => a + Math.random() * (b - a);
+const reloj = min => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(Math.floor(min % 60)).padStart(2, '0');
+const COLORES = ['#ffe600', '#19e3ff', '#ff2d6f', '#b14bff', '#ff8a1f', '#5dff9b'];
+const mouse = { x: -9999, y: -9999 };
+let interferencia = 1, amanecer = 0;
 
+/* ---------- Los errores ---------- */
 function poner(c, valor) {
   c.value = valor;
   const { en, prop, unidad = '' } = c.dataset;
-  document.querySelector(en).style.setProperty(prop, c.value + unidad);
+  $(en).style.setProperty(prop, c.value + unidad);
   if (c.nextElementSibling) c.nextElementSibling.value = c.value + unidad;
 }
 
 function mostrarEstado() {
   const n = rotas();
-  estado.textContent = n === 0 ? 'Todo arreglado. Gracias.' : n === 1 ? 'Queda 1 error' : `Quedan ${n} errores`;
+  estado.textContent = n === 0 ? '¡Amaneció!' : n === 1 ? 'Queda 1 error' : `Quedan ${n} errores`;
   boton.textContent = n ? 'Arreglar todo' : 'Romper todo';
 }
 
 function arreglar(c) {
+  const seccion = c.closest('section'), estaba = seccion.classList.contains('rota');
   poner(c, c.dataset.bien);
-  c.closest('section').classList.remove('rota');
+  seccion.classList.remove('rota');
+  if (estaba) festejar(c, seccion);
 }
 
 function romper(c) {
   poner(c, c.dataset.mal);
   c.closest('section').classList.add('rota');
+  if (c.id === 'c4') soltarBolas(false);
 }
 
 function alMover({ target: c }) {
@@ -222,14 +279,261 @@ function alMover({ target: c }) {
   mostrarEstado();
 }
 
-controles.forEach(c => { romper(c); c.addEventListener('input', alMover); });
-boton.addEventListener('click', () => { controles.forEach(rotas() ? arreglar : romper); mostrarEstado(); });
+/* ---------- Festejo ---------- */
+function festejar(c, seccion) {
+  const b = c.getBoundingClientRect(), s = seccion.getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  seccion.style.setProperty('--x', x - s.left + 'px');
+  seccion.style.setProperty('--y', y - s.top + 'px');
+  if (c.id === 'c4') soltarBolas(true);
+  sonar(controles.length - rotas());
+  if (quieto) return;
+  // Si el arreglo pasa fuera de la pantalla, la onda sale del centro
+  const visible = y > 0 && y < innerHeight;
+  const cx = visible ? x : innerWidth / 2, cy = visible ? y : innerHeight / 2;
+  onda(cx, cy);
+  const texto = [`${c.dataset.prop}: ${c.value}`, '{', '}', ';', '✓', '★'];
+  for (let i = 0; i < 70; i++) chispa(cx, cy, azar(3, 17), texto[i % texto.length], azar(14, 34));
+  $('main').animate([{ translate: '0 0' }, { translate: '-9px 5px' }, { translate: '7px -5px' }, { translate: '-4px 2px' }, { translate: '0 0' }], 320);
+  seccion.querySelectorAll('h2').forEach(revolver);
+  if (c.id === 'c3') $('.cartel').animate([
+    { translate: '0 0', zIndex: 999 }, { translate: '75% -25%', rotate: '18deg', zIndex: 999, offset: .5 },
+    { translate: '75% -25%', rotate: '18deg', zIndex: -1, offset: .5 }, { translate: '0 0', zIndex: -1 }], { duration: 900, easing: 'ease-in-out' });
+  if (rotas() === 0) for (let i = 0; i < 6; i++) setTimeout(() => {
+    const fx = azar(.1, .9) * innerWidth, fy = azar(.1, .6) * innerHeight;
+    onda(fx, fy);
+    for (let j = 0; j < 45; j++) chispa(fx, fy, azar(2, 14), '●★✦'[j % 3], azar(10, 26));
+  }, 350 * i);
+}
+
+function revolver(el) {
+  const final = el.dataset.texto ??= el.textContent, signos = '!<>-_{}[]=+*?#%&';
+  const inicio = performance.now(), dura = 750;
+  (function paso(ahora) {
+    const k = Math.min(1, (ahora - inicio) / dura) * final.length;
+    el.textContent = [...final].map((l, i) => i < k || l === ' ' ? l : signos[Math.random() * signos.length | 0]).join('');
+    if (k < final.length) requestAnimationFrame(paso);
+  })(inicio);
+}
+
+/* ---------- Sonido (apagado hasta que lo prendan) ---------- */
+let audio;
+function sonar(paso) {
+  if (botonSonido.getAttribute('aria-pressed') !== 'true') return;
+  audio ??= new AudioContext();
+  [0, 4, 7, 12].forEach((semi, i) => {
+    const osc = audio.createOscillator(), vol = audio.createGain(), t0 = audio.currentTime + i * .07;
+    osc.type = paso ? 'triangle' : 'sawtooth';
+    osc.frequency.value = paso ? 220 * 2 ** ((paso * 2 + semi) / 12) : 220 / (i + 1);
+    vol.gain.setValueAtTime(.12, t0);
+    vol.gain.exponentialRampToValueAtTime(.001, t0 + .4);
+    osc.connect(vol).connect(audio.destination);
+    osc.start(t0); osc.stop(t0 + .4);
+  });
+}
+botonSonido.addEventListener('click', () => {
+  const on = botonSonido.getAttribute('aria-pressed') !== 'true';
+  botonSonido.setAttribute('aria-pressed', on);
+  botonSonido.style.background = on ? '#19e3ff' : '';
+  botonSonido.style.color = on ? '#000' : '';
+  if (on) sonar(1);
+});
+
+/* ---------- Cielo (WebGL) ---------- */
+const cielo = $('#cielo'), gl = cielo.getContext('webgl', { antialias: false });
+const ondas = Array.from({ length: 4 }, () => ({ x: 0, y: 0, t: -99 }));
+let sigOnda = 0, u;
+function onda(x, y) { ondas[sigOnda++ % 4] = { x: x / innerWidth, y: 1 - y / innerHeight, t: performance.now() / 1000 }; }
+if (gl) {
+  const prog = gl.createProgram();
+  for (const [tipo, codigo] of [[gl.VERTEX_SHADER, 'attribute vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, $('#sombra').textContent]]) {
+    const sh = gl.createShader(tipo);
+    gl.shaderSource(sh, codigo); gl.compileShader(sh); gl.attachShader(prog, sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
+  }
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'v'); gl.linkProgram(prog); gl.useProgram(prog);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  u = Object.fromEntries(['r', 'm', 't', 'p', 'g', 'o'].map(n => [n, gl.getUniformLocation(prog, n)]));
+}
+const suave = { x: .5, y: .5 };
+function pintarCielo(seg) {
+  if (!gl) return;
+  suave.x += ((mouse.x < 0 ? .5 : mouse.x / innerWidth) - suave.x) * .08;
+  suave.y += ((mouse.x < 0 ? .5 : 1 - mouse.y / innerHeight) - suave.y) * .08;
+  gl.uniform2f(u.r, cielo.width, cielo.height);
+  gl.uniform2f(u.m, suave.x, suave.y);
+  gl.uniform1f(u.t, seg); gl.uniform1f(u.p, amanecer); gl.uniform1f(u.g, interferencia);
+  gl.uniform3fv(u.o, ondas.flatMap(w => [w.x, w.y, seg - w.t]));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ---------- Partículas ---------- */
+const lienzo = $('#chispas'), ctx = lienzo.getContext('2d');
+let chispas = [];
+function chispa(x, y, fuerza, texto, tam) {
+  if (chispas.length > 450) return;
+  const ang = azar(0, 7);
+  chispas.push({ x, y, vx: Math.cos(ang) * fuerza, vy: Math.sin(ang) * fuerza - fuerza * .3, giro: azar(-3, 3), vg: azar(-.15, .15), vida: 1, texto, tam, color: COLORES[Math.random() * 6 | 0] });
+}
+function pintarChispas(k) {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.textAlign = 'center';
+  for (const c of chispas) {
+    c.vx *= .97 ** k; c.vy = c.vy * .97 ** k + .22 * k; c.x += c.vx * k; c.y += c.vy * k; c.giro += c.vg * k; c.vida -= .014 * k;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, c.vida); ctx.fillStyle = c.color; ctx.font = `700 ${c.tam}px ui-monospace, Consolas, monospace`;
+    ctx.translate(c.x, c.y); ctx.rotate(c.giro); ctx.fillText(c.texto, 0, 0);
+    ctx.restore();
+  }
+  chispas = chispas.filter(c => c.vida > 0);
+}
+
+/* ---------- Letras elásticas del nombre ---------- */
+const h1 = $('h1');
+h1.innerHTML = h1.textContent.split(' ').map(p => `<span class="palabra" aria-hidden="true">${[...p].map(l => `<span class="letra">${l}</span>`).join('')}</span>`).join('');
+const letras = [...h1.querySelectorAll('.letra')];
+function moverLetras(seg) {
+  if (h1.getBoundingClientRect().bottom < 0) return;
+  const cajas = letras.map(l => l.getBoundingClientRect());
+  letras.forEach((l, i) => {
+    const b = cajas[i], d = Math.hypot(b.left + b.width / 2 - mouse.x, b.top + b.height / 2 - mouse.y);
+    const cerca = Math.exp(-((d / (innerWidth * .11)) ** 2)), ola = Math.sin(seg * 1.8 - i * .55) * .5 + .5;
+    l.style.transform = `translateY(${(ola - .5) * 7 - cerca * 16}%) scaleY(${.88 + ola * .16 + cerca * .15})`;
+    // Cambiar el ancho rehace el layout: solo se hace en las letras que toca el cursor
+    if (Math.abs(cerca - (l.cerca ?? 0)) < .02) return;
+    l.cerca = cerca;
+    l.style.fontStretch = 90 + cerca * 50 + '%';
+    l.style.color = cerca > .3 ? COLORES[i % 6] : '';
+  });
+}
+
+/* ---------- Pelotas de tecnologías ---------- */
+const caja = $('#tecnologias ul');
+let bolas = [];
+function soltarBolas(si) {
+  if (quieto) return;
+  caja.classList.toggle('bolas', si);
+  const escala = innerWidth < 600 ? .72 : 1.15;
+  bolas = [...caja.children].map((el, i) => {
+    const r = (22 + el.textContent.length * 4.6) * escala;
+    el.style.cssText = si ? `width:${r * 2}px;height:${r * 2}px;font-size:${escala}rem;background:${COLORES[i % 6]}` : '';
+    return { el, r, x: azar(r, Math.max(r, caja.clientWidth - r)), y: -r - i * 70, vx: azar(-4, 4), vy: 0, giro: 0 };
+  });
+  if (!si) bolas = [];
+}
+function moverBolas(k) {
+  if (!bolas.length) return;
+  const W = caja.clientWidth, H = caja.clientHeight;
+  for (const b of bolas) {
+    if (!b.agarrada) { b.vy += .55 * k; b.x += b.vx * k; b.y += b.vy * k; b.vx *= .995; }
+    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
+    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
+    if (b.y > H - b.r) { b.y = H - b.r; b.vy = Math.abs(b.vy) > 1.5 ? -Math.abs(b.vy) * .68 : 0; b.vx *= .98; }
+  }
+  for (let v = 0; v < 3; v++) for (let i = 0; i < bolas.length; i++) for (let j = i + 1; j < bolas.length; j++) {
+    const a = bolas[i], b = bolas[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, falta = a.r + b.r - d;
+    if (falta <= 0) continue;
+    const nx = dx / d, ny = dy / d, choque = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+    if (!a.agarrada) { a.x -= nx * falta / 2; a.y -= ny * falta / 2; }
+    if (!b.agarrada) { b.x += nx * falta / 2; b.y += ny * falta / 2; }
+    if (choque > 0) { const e = choque * .85; a.vx -= nx * e; a.vy -= ny * e; b.vx += nx * e; b.vy += ny * e; }
+  }
+  for (const b of bolas) {
+    b.giro = (b.giro + b.vx / b.r * k) * .96;
+    b.el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px) rotate(${b.giro}rad)`;
+  }
+}
+caja.addEventListener('pointerdown', e => {
+  const b = bolas.find(b => b.el === e.target);
+  if (!b) return;
+  b.agarrada = true;
+  b.el.setPointerCapture(e.pointerId);
+  const mover = ev => {
+    const c = caja.getBoundingClientRect(), x = ev.clientX - c.left, y = ev.clientY - c.top;
+    const tope = v => Math.max(-28, Math.min(28, v));
+    b.vx = tope(x - b.x); b.vy = tope(y - b.y); b.x = x; b.y = y;
+  };
+  const soltar = () => { b.agarrada = false; b.el.removeEventListener('pointermove', mover); };
+  b.el.addEventListener('pointermove', mover);
+  b.el.addEventListener('lostpointercapture', soltar, { once: true });
+});
+
+/* ---------- Tarjeta 3D ---------- */
+const ficha = $('.ficha');
+if (!quieto) ficha.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const b = ficha.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+  for (const [k, v] of Object.entries({ '--ry': (x - .5) * 16 + 'deg', '--rx': (.5 - y) * 12 + 'deg', '--mx': x * 100 + '%', '--my': y * 100 + '%', '--foil': .9 })) ficha.style.setProperty(k, v);
+});
+ficha.addEventListener('pointerleave', () => ['--ry', '--rx', '--foil'].forEach(k => ficha.style.removeProperty(k)));
+
+/* ---------- Bucle general ---------- */
+let ultimoY = scrollY, inclinacion = 0, antes = performance.now();
+function medir() {
+  const e = Math.min(devicePixelRatio, 2);
+  lienzo.width = innerWidth * e; lienzo.height = innerHeight * e; ctx.setTransform(e, 0, 0, e, 0, 0);
+  // El cielo se dibuja a menos resolución: es difuso y así no exige a los celulares
+  cielo.width = Math.min(innerWidth * .5, 640); cielo.height = cielo.width * innerHeight / innerWidth;
+  gl?.viewport(0, 0, cielo.width, cielo.height);
+}
+function cuadro(ahora) {
+  const k = Math.min(3, (ahora - antes) / 16.7), n = rotas();
+  antes = ahora;
+  amanecer += (1 - n / controles.length - amanecer) * (quieto ? 1 : .035 * k);
+  interferencia += (n / controles.length - interferencia) * (quieto ? 1 : .05 * k);
+  if (quieto) interferencia = 0;
+  hora.textContent = reloj(259 + amanecer * 141.5);
+  pintarCielo(quieto ? 10 : ahora / 1000);
+  if (!quieto) {
+    inclinacion += (Math.max(-14, Math.min(14, (scrollY - ultimoY) * -.35)) - inclinacion) * .15;
+    ultimoY = scrollY;
+    // Directo en cada título: una variable CSS en la raíz recalcularía toda la página en cada cuadro
+    if (Math.abs(inclinacion) > .02) titulos.forEach(h => h.style.transform = `skewX(${inclinacion.toFixed(2)}deg)`);
+    moverLetras(ahora / 1000); moverBolas(k); pintarChispas(k);
+    requestAnimationFrame(cuadro);
+  }
+}
+
+let ultimaEstela = 0;
+addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (quieto || e.timeStamp - ultimaEstela < 35) return;
+  ultimaEstela = e.timeStamp;
+  chispa(e.clientX, e.clientY, 1.6, '{};<>/*'[Math.random() * 7 | 0], azar(11, 20));
+});
+addEventListener('pointerdown', e => { if (!quieto && !e.target.closest('.linea, button')) onda(e.clientX, e.clientY); });
+addEventListener('resize', () => { medir(); if (quieto) cuadro(performance.now()); });
+
+let enCascada = false;
+boton.addEventListener('click', () => {
+  if (enCascada) return;
+  if (rotas() === 0) {
+    controles.forEach(romper); mostrarEstado(); sonar(0);
+    interferencia = quieto ? 0 : 2.5;
+  } else {
+    enCascada = true;
+    const pendientes = controles.filter(c => c.closest('section').classList.contains('rota'));
+    pendientes.forEach((c, i) => setTimeout(() => {
+      arreglar(c); mostrarEstado();
+      if (i === pendientes.length - 1) enCascada = false;
+      if (quieto) cuadro(performance.now());
+    }, quieto ? 0 : i * 260));
+  }
+  if (quieto) cuadro(performance.now());
+});
+
+controles.forEach(c => { romper(c); c.addEventListener('input', e => { alMover(e); if (quieto) cuadro(performance.now()); }); });
 mostrarEstado();
+medir();
+requestAnimationFrame(cuadro);
 
 // Autoprueba: abrir index.html#test y mirar la consola
 if (location.hash === '#test') {
   controles.forEach((c, i) => {
-    console.assert(rotas() === 6 - i, 'cantidad de errores', c.id);
+    console.assert(rotas() === controles.length - i, 'cantidad de errores', c.id);
     c.value = c.dataset.bien;
     c.dispatchEvent(new Event('input'));
     c.value = c.dataset.mal;
@@ -238,7 +542,7 @@ if (location.hash === '#test') {
   });
   console.assert(rotas() === 0, 'deben quedar 0');
   boton.click();
-  console.assert(rotas() === 6, 'romper todo');
+  console.assert(rotas() === controles.length, 'romper todo');
   console.log('Autoprueba terminada');
 }
 </script>
