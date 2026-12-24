@@ -611,44 +611,36 @@ const brazos = [-1, 1].map(l => {
   elipse(piel, 0, -.34, 0, .08, .08, .08, a);
   return a;
 });
-// cabeza
+// cabeza: formas simples y lisas
 const testa = articulacion(.02, 1.27, 0);
-elipse(piel, 0, 0, 0, .37, .36, .38, testa);
-// rulos: muchas bolitas sobre la cabeza, dejando libre la cara
-const casco = pieza(new THREE.SphereGeometry(.385, 28, 18, 0, Math.PI * 2, 0, Math.PI * .5), pelo, -.02, .02, 0, testa); casco.rotation.z = .5;
-elipse(pelo, -.13, -.02, 0, .29, .31, .38, testa);
-const rulo = new THREE.IcosahedronGeometry(1, 1);
-for (let i = 0; i < 150; i++) {
-  // puntos repartidos parejo en una esfera
-  const y = 1 - (i + .5) / 75, a = i * 2.39996, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad, z = Math.sin(a) * rad;
-  const frente = x > .45 && y < .62, cuello = y < -.35 || (y < .1 && x > -.15);
-  if (frente || cuello) continue;
-  pieza(rulo, pelo, x * .4 - .02, y * .41 + .04, z * .41, testa).scale.setScalar(.095 + (i % 3) * .012);
+elipse(piel, 0, 0, 0, .33, .35, .34, testa);
+for (const l of [-1, 1]) elipse(piel, -.02, -.02, l * .335, .06, .08, .04, testa);   // orejas
+// pelo corto a los costados y rulos arriba
+const casco = pieza(new THREE.SphereGeometry(.362, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5), pelo, -.012, .008, 0, testa); casco.rotation.z = .55;
+const rulo = new THREE.SphereGeometry(1, 12, 10);
+for (let i = 0; i < 90; i++) {
+  const y = 1 - (i + .5) / 45, a = i * 2.39996, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+  if (!(y > .42 || (y > .15 && x < -.25)) || (x > .4 && y < .66)) continue;
+  pieza(rulo, pelo, x * .34 - .02, y * .37 + .03, z * .34, testa).scale.setScalar(.088 + (i % 3) * .01);
 }
-for (let i = -3; i <= 3; i++) pieza(rulo, pelo, .26 - Math.abs(i) * .022, .31 - Math.abs(i) * .012, i * .085, testa).scale.setScalar(.085 + (i & 1) * .014);
-// cara: ojos con iris, cejas, nariz y sonrisa ancha con dientes
+for (let i = -2; i <= 2; i++) pieza(rulo, pelo, .2 - Math.abs(i) * .022, .305 - Math.abs(i) * .012, i * .088, testa).scale.setScalar(.08 + (i & 1) * .012);
+// cara
 const ojos = [-1, 1].map(l => {
-  const o = articulacion(.348, .0, l * .125, testa); o.rotation.y = l * .34;
-  elipse(luz(0xf6f1ea), 0, 0, 0, .03, .068, .066, o);
-  elipse(luz(0x3b2216), .022, -.004, -l * .006, .018, .047, .043, o);
-  elipse(negro, .036, -.004, -l * .006, .008, .026, .024, o);
-  elipse(luz(0xffffff), .043, .018, -.018, .005, .013, .011, o);
+  const o = articulacion(.305, -.005, l * .12, testa); o.rotation.y = l * .36;
+  elipse(negro, 0, 0, 0, .028, .06, .043, o);
+  elipse(luz(0xffffff), .027, .024, -.012, .006, .018, .014, o);
   return o;
 });
+const arco = new THREE.TorusGeometry(.048, .013, 8, 18, Math.PI);   // ojos felices, sentado
+const felices = [-1, 1].map(l => { const o = pieza(arco, negro, .316, -.02, l * .12, testa); o.rotation.y = Math.PI / 2 + l * .36; return o; });
+for (const l of [-1, 1]) pieza(capsula(.012, .06), pelo, .3, .105, l * .125, testa).rotation.set(Math.PI / 2, -l * .36, 0, 'YXZ');   // cejas
+elipse(suave(0xa56d47), .322, -.07, 0, .026, .03, .033, testa);   // nariz
+const boca = pieza(new THREE.TorusGeometry(.06, .012, 8, 20, Math.PI), negro, .304, -.125, 0, testa); boca.rotation.set(Math.PI, Math.PI / 2, 0, 'YXZ');
+// auriculares al cuello
+pieza(new THREE.TorusGeometry(.215, .03, 8, 32), oscuro, .02, 1.0, 0).rotation.x = Math.PI / 2;
 for (const l of [-1, 1]) {
-  const ceja = pieza(capsula(.017, .085), pelo, .355, .105, l * .132, testa); ceja.rotation.set(Math.PI / 2 - l * .12, -l * .34, 0, 'YXZ');
-  elipse(piel, -.05, -.05, l * .365, .07, .09, .045, testa);   // orejas
-}
-elipse(suave(0xa06a45), .372, -.075, 0, .042, .038, .045, testa);
-const boca = pieza(new THREE.CircleGeometry(.075, 24, Math.PI, Math.PI), luz(0x4a1f22), .368, -.14, 0, testa); boca.rotation.y = Math.PI / 2;
-pieza(new THREE.PlaneGeometry(.11, .022), luz(0xffffff), .372, -.153, 0, testa).rotation.y = Math.PI / 2;
-const arco = new THREE.TorusGeometry(.055, .015, 8, 18, Math.PI);   // ojos felices, sentado
-const felices = [-1, 1].map(l => { const o = pieza(arco, negro, .37, -.02, l * .13, testa); o.rotation.y = Math.PI / 2 + l * .36; return o; });
-// auriculares
-pieza(new THREE.TorusGeometry(.52, .04, 8, 32, Math.PI), oscuro, -.04, .01, 0, testa).rotation.y = Math.PI / 2;
-for (const l of [-1, 1]) {
-  pieza(new THREE.CylinderGeometry(.13, .13, .11, 24), oscuro, -.04, -.01, l * .5, testa).rotation.x = Math.PI / 2;
-  pieza(new THREE.CylinderGeometry(.065, .065, .13, 20), luz(0xf5b700), -.04, -.01, l * .505, testa).rotation.x = Math.PI / 2;
+  pieza(new THREE.CylinderGeometry(.085, .085, .075, 24), oscuro, .15, .95, l * .19).rotation.set(0, 0, Math.PI / 2);
+  pieza(new THREE.CylinderGeometry(.045, .045, .085, 20), luz(0xf5b700), .155, .95, l * .19).rotation.set(0, 0, Math.PI / 2);
 }
 // la compu, cuando se sienta
 const compu = articulacion(.4, .5, 0);
@@ -657,7 +649,7 @@ const tapa = articulacion(.15, .01, 0, compu); tapa.rotation.z = -.25;
 pieza(caja, suave(0xc3cde0), 0, .13, 0, tapa).scale.set(.028, .27, .46);
 pieza(new THREE.CircleGeometry(.045, 20), luz(0x6ff3ff), .016, .13, 0, tapa).rotation.y = Math.PI / 2;
 const sombra = malla(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: 0x02060e, transparent: true, opacity: .45, depthWrite: false }), 0, .13, 0, bicho); sombra.rotation.x = -Math.PI / 2;
-const lampara = new THREE.PointLight(0xffe3b0, 14, 9); lampara.position.set(0, 1.6, .8); bicho.add(lampara);
+const lampara = new THREE.PointLight(0xffe3b0, 9, 9); lampara.position.set(.7, 2.8, .7); bicho.add(lampara);
 // polvito de pasos
 const rastro = new Float32Array(20 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
 geoRastro.setAttribute('position', new THREE.BufferAttribute(rastro, 3));
@@ -678,7 +670,7 @@ const NOTA = n => 440 * 2 ** ((n - 69) / 12), PULSO = .75;
 // la menor, fa, do, sol: bajo + acorde; y una melodía de cajita
 const ACORDES = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]];
 const MELODIA = [[76, 0, 72, 0, 69, 0, 71, 72], [77, 0, 0, 76, 72, 0, 69, 0], [79, 0, 76, 0, 72, 0, 74, 76], [74, 0, 71, 0, 67, 0, 0, 0]];
-let audio = null, salida, eco, compas = 0, proximo = 0, suena = true;
+let audio = null, salida, eco, efectos, medidor, compas = 0, proximo = 0, suena = true;
 try { suena = localStorage.getItem('musica') !== 'no'; } catch {}
 function tono(f, desde, dura, vol, tipo, ataque, destino = salida) {
   const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f;
@@ -695,6 +687,42 @@ function programar() {
     proximo = t + largo; compas++;
   }
 }
+function ruido(desde, dura, vol, frec, ataque) {
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * dura), audio.sampleRate), datos = buffer.getChannelData(0);
+  for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
+  const fuente = audio.createBufferSource(), filtro = audio.createBiquadFilter(), g = audio.createGain();
+  fuente.buffer = buffer; filtro.type = 'bandpass'; filtro.frequency.value = frec; filtro.Q.value = .9;
+  g.gain.setValueAtTime(0, desde); g.gain.linearRampToValueAtTime(vol, desde + ataque); g.gain.exponentialRampToValueAtTime(.0001, desde + dura);
+  fuente.connect(filtro).connect(g).connect(efectos); fuente.start(desde);
+}
+const SONIDOS = {
+  // MaxOrden: discos que chocan y un acorde grande
+  maxorden(t) {
+    for (const dt of [0, .2]) { [523, 1245, 2093, 3140].forEach((f, i) => tono(f, t + dt, .55, .2 / (i + 1), 'square', .003, efectos)); ruido(t + dt, .12, .3, 3000, .002); }
+    [33, 45, 52, 57, 61].forEach(n => tono(NOTA(n), t + .45, 2.4, .18, 'triangle', .12, efectos));
+    tono(70, t + .45, .7, .4, 'sine', .005, efectos);
+  },
+  // ScoutMe: silbato del árbitro y la hinchada
+  scoutme(t) {
+    for (const [dt, dura] of [[0, .16], [.22, .5]]) for (const f of [2300, 2370]) tono(f, t + dt, dura, .07, 'triangle', .01, efectos);
+    ruido(t + .35, 2.2, .35, 900, .7);
+    ruido(t + .5, 1.8, .18, 1800, .6);
+  },
+  // Detector: pitidos de escaneo y el veredicto
+  detector(t) {
+    [880, 1175, 1568, 2093].forEach((f, i) => tono(f, t + i * .11, .1, .07, 'square', .005, efectos));
+    const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(260, t + .45); o.frequency.exponentialRampToValueAtTime(1900, t + 1.25);
+    g.gain.setValueAtTime(0, t + .45); g.gain.linearRampToValueAtTime(.12, t + .6); g.gain.linearRampToValueAtTime(0, t + 1.3);
+    o.connect(g).connect(efectos); o.start(t + .45); o.stop(t + 1.35);
+    for (const f of [1760, 2637]) tono(f, t + 1.35, 1, .12, 'sine', .005, efectos);
+  },
+};
+let ultimoSonido = {};
+function sonar(jefe) {
+  if (!suena || !audio || !SONIDOS[jefe] || audio.currentTime < (ultimoSonido[jefe] ?? 0)) return;
+  ultimoSonido[jefe] = audio.currentTime + 3;   // no repetir si se entra y sale enseguida
+  SONIDOS[jefe](audio.currentTime + .02);
+}
 function arrancarMusica() {
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
@@ -702,13 +730,14 @@ function arrancarMusica() {
     audio = new C();
     salida = audio.createGain(); salida.gain.value = .55; salida.connect(audio.destination);
     eco = audio.createGain(); eco.connect(salida);
+    efectos = audio.createGain(); medidor = audio.createAnalyser(); efectos.gain.value = .7; efectos.connect(medidor).connect(audio.destination);
     const retardo = audio.createDelay(1), vuelta = audio.createGain(); retardo.delayTime.value = PULSO * .75; vuelta.gain.value = .38;
     eco.connect(retardo).connect(vuelta).connect(retardo); vuelta.connect(salida);
     setInterval(programar, 250);
   }
   if (suena) audio.resume().then(programar);
 }
-function botonMusica() { const b = $('#musica'); b.textContent = suena ? '♪ Música: sí' : '♪ Música: no'; b.setAttribute('aria-pressed', suena); }
+function botonMusica() { const b = $('#musica'); b.textContent = suena ? '♪ Sonido: sí' : '♪ Sonido: no'; b.setAttribute('aria-pressed', suena); }
 $('#musica').onclick = () => {
   suena = !suena; try { localStorage.setItem('musica', suena ? 'si' : 'no'); } catch {}
   botonMusica(); if (suena) arrancarMusica(); else audio?.suspend(); $('#musica').blur();
@@ -807,7 +836,7 @@ function paso(ms) {
   if (anda) { p = avanzar(p, dx, dz, dt); rumbo = Math.atan2(-dz, dx); }
 
   const i = cercana(p);
-  if (jugando && i !== cerca) placa(cerca = i);
+  if (jugando && i !== cerca) { placa(cerca = i); sonar(ESTELAS[i]?.jefe); }
 
   const vuelo = quieto ? 0 : t, asiento = ESTELAS[BANCO];
   // sentado se dibuja en el banco, pero p queda donde estaba: levantarse no lo encaja en nada
@@ -854,7 +883,7 @@ function paso(ms) {
 foco.y = 1;
 renderer.setAnimationLoop(paso);
 
-window.juego = { audio: () => ({ estado: audio?.state, compas, suena }), medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, sentar, ir: i => { empezar(); sentado = false; cerca = -1; p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
+window.juego = { nivel: () => { if (!medidor) return 0; const d = new Float32Array(medidor.fftSize); medidor.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }, audio: () => ({ estado: audio?.state, compas, suena }), medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, sentar, ir: i => { empezar(); sentado = false; cerca = -1; p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
 
 // Autoprueba: abrir juego.html?test y mirar la consola
 if (location.search === '?test') {
