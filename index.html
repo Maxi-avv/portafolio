@@ -4,539 +4,431 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maximo Alvarado, programador</title>
-<meta name="description" content="Un portafolio con cinco errores de CSS. Arreglalos para conocer mi trabajo.">
+<meta name="description" content="Desarmá una de mis aplicaciones para ver cómo funciona por dentro.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-:root { --tinta: #080d18; --marcado: #ffc46b; }
+/* Azul y blanco: el logo de GymManager. Ámbar: el color principal de su interfaz. */
+:root { --azul: #0a48f0; --tinta: #0d1117; --ambar: #f59e0b; }
 * { box-sizing: border-box; }
-html { background: var(--tinta); }
-body { margin: 0; padding-bottom: 4.5rem; font: 1.125rem/1.55 Archivo, system-ui, sans-serif; color: #fff; overflow-x: hidden; }
-p { max-width: 58ch; margin: 0 0 1em; }
-section > p, .contenido p, section ul:not(.bolas) { text-shadow: 0 0 .25em var(--tinta), 0 0 .7em var(--tinta); }
-#cielo, #chispas { position: fixed; inset: 0; width: 100%; height: 100%; }
-#cielo { z-index: -1; }
-#chispas { z-index: 20; pointer-events: none; }
+body { margin: 0; font: 1.125rem/1.5 Archivo, system-ui, sans-serif; color: #fff; background: var(--azul); }
+h1, h2, p { margin: 0; }
+h1, h2 { font-stretch: 125%; font-weight: 700; letter-spacing: -.035em; line-height: .98; text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 6.4vw, 7rem); }
+h2 { font-size: clamp(2rem, 4.2vw, 4.4rem); }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .06em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
-section {
-  position: relative; isolation: isolate; overflow: hidden;
-  min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-  padding: clamp(3rem, 8vw, 7rem) clamp(1.25rem, 6vw, 6rem);
+header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem clamp(1.25rem, 5vw, 5rem); font-weight: 600; }
+header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+nav { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+nav a { border-bottom: 2px solid transparent; }
+nav a:hover, nav a[aria-current] { border-color: currentColor; }
+
+.viaje { position: relative; height: 800vh; }
+.parada { position: absolute; }
+.escena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 1700px; touch-action: pan-y; }
+.escena::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55vmax 45vmax at 70% 45%, #ffffff3d, #0000); }
+
+.panel { position: absolute; left: clamp(1.25rem, 5vw, 5rem); top: 50%; width: min(42vw, 40rem); display: grid; gap: 1.4rem; justify-items: start; transform: translateY(-50%); }
+.panel p { max-width: 38ch; font-size: clamp(1.1rem, 1.5vw, 1.45rem); }
+.panel .hecho { font-size: 1.05rem; opacity: .85; }
+.panel[data-tono="claro"] { color: #fff; }
+.panel[data-tono="oscuro"] { color: var(--tinta); }
+.js .panel { visibility: hidden; opacity: 0; }
+
+.boton { min-height: 48px; padding: 0 1.3rem; font: inherit; font-weight: 700; color: var(--tinta); background: #fff; border: 0; border-radius: 8px; cursor: pointer; transition: transform .15s; }
+.boton:active { transform: scale(.96); }
+.boton:disabled { cursor: default; opacity: .75; }
+.meses { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.meses button { min-height: 58px; padding: .3rem .7rem; font: 500 .95rem/1.3 "DM Mono", ui-monospace, monospace; text-align: left; color: #fff; background: none; border: 2px solid var(--ambar); border-radius: 8px; cursor: pointer; }
+.meses button[aria-pressed="true"] { color: var(--tinta); background: #fff; border-color: #fff; }
+.meses span { display: block; }
+.deuda { font-size: clamp(1.35rem, 2.1vw, 2.1rem) !important; font-weight: 700; font-stretch: 110%; line-height: 1.15; min-height: 1.15em; font-variant-numeric: tabular-nums; }
+.correo { font-size: clamp(1.25rem, 2.5vw, 2.5rem); font-weight: 700; }
+
+/* ---------- Celular: planos HTML en 3D ---------- */
+.celular { position: absolute; left: 0; top: 0; width: 300px; height: 620px; margin: -310px 0 0 -150px; transform-style: preserve-3d; cursor: grab; user-select: none; }
+.celular:active { cursor: grabbing; }
+.pieza { position: absolute; inset: 0; border-radius: 44px; }
+.caja { background: #171b24; border: 1px solid #ffffff12; }
+.dorso { display: grid; place-items: center; background: linear-gradient(145deg, #2a303d, #12151c 60%); border: 1px solid #ffffff40; }
+.dorso svg { width: 58%; }
+/* Degradado en vez de blur(): el desenfoque se recalcularía en cada giro */
+.sombra { position: absolute; inset: -18%; background: radial-gradient(closest-side, #0009, #0005 45%, #0000); opacity: .75; }
+
+.capa { overflow: hidden; border: 1px solid #ffffff59; font: 12px/1.4 Archivo, system-ui, sans-serif; box-shadow: inset 0 0 0 1px #00000030; }
+.capa.pulso::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 5px solid var(--ambar); animation: pulso 1s ease-out both; }
+@keyframes pulso { from { opacity: 1; } to { opacity: 0; } }
+.mono { font-family: "DM Mono", ui-monospace, monospace; }
+
+#c-pantalla { border: 9px solid #0b0d12; background: #fafaf9; color: #1c1917; }
+#c-pantalla .barra { display: flex; justify-content: space-between; align-items: center; padding: 30px 16px 12px; color: #f0f6fc; background: #0d1117; font-weight: 600; font-size: 14px; }
+#c-pantalla .barra svg { width: 40px; }
+#c-pantalla .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+#c-pantalla .dato, #c-pantalla .lista { padding: 10px 12px; background: #fff; border: 1px solid #e7e5e4; border-radius: 10px; color: #78716c; }
+#c-pantalla .dato b { display: block; font: 500 21px/1.3 "DM Mono", monospace; color: #1c1917; }
+#c-pantalla .dato:last-child { grid-column: 1 / -1; }
+#c-pantalla .dato:last-child b { font-size: 26px; }
+#c-pantalla .lista { margin: 0 12px; }
+#c-pantalla .fila { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #f0efee; color: #1c1917; }
+#c-pantalla .fila:first-of-type { margin-top: 6px; }
+#c-pantalla .estado { margin-top: 10px; }
+#c-pantalla .barras { display: flex; height: 10px; margin: 8px 0 3px; border-radius: 5px; overflow: hidden; background: #dc2626; }
+#c-pantalla #b-aldia { background: #059669; transition: width .6s; }
+#c-pantalla .accion { margin: 12px; padding: 11px; text-align: center; font-weight: 600; background: var(--ambar); border-radius: 8px; }
+.brillo { position: absolute; inset: -30%; background: linear-gradient(115deg, #0000 42%, #ffffff40 48%, #ffffff14 56%, #0000 60%); }
+
+#c-bot { display: flex; flex-direction: column; background: #e9e2d8; color: #111b21; }
+#c-bot .cabeza { padding: 26px 20px 12px; font-size: 15px; font-weight: 600; color: #fff; background: #075e54; }
+#c-bot .chat { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 14px 14px 26px; overflow: hidden; }
+.globo { max-width: 84%; padding: 7px 10px; white-space: pre-line; background: #fff; border-radius: 3px 10px 10px 10px; animation: globo .3s cubic-bezier(.2, .8, .2, 1) both; }
+.globo.yo { align-self: flex-end; background: #d9fdd3; border-radius: 10px 3px 10px 10px; }
+@keyframes globo { from { opacity: 0; transform: translateY(14px); } }
+
+#c-logica { padding: 34px 20px; background: #10151fF5; color: #d6deeb; }
+#c-logica pre { margin: 0; font: 11px/1.62 "DM Mono", ui-monospace, monospace; }
+#c-logica i { font-style: normal; color: #7fa6ff; }
+#c-logica .cuenta { margin-top: 16px; padding-top: 10px; border-top: 1px solid #ffffff33; }
+#c-logica .cuenta div { display: flex; justify-content: space-between; line-height: 1.8; }
+#c-logica .debe { color: var(--ambar); }
+#c-logica .cuenta .total { margin-top: 6px; font-size: 16px; color: #fff; }
+
+#c-datos { padding: 30px 16px; background: #0a48f0f2; color: #fff; }
+.tabla { margin-bottom: 13px; border: 1px solid #ffffff80; border-radius: 8px; overflow: hidden; font: 11.5px/1.65 "DM Mono", monospace; }
+.tabla strong { display: block; padding: 5px 10px; font-weight: 500; font-size: 12px; color: var(--azul); background: #fff; }
+.tabla div { display: grid; grid-template-columns: 1fr 1fr 1fr 1.15fr; padding: 3px 10px; }
+.tabla .cols { opacity: .8; }
+.tabla .nueva { background: var(--ambar); color: #000; }
+
+@media (max-width: 52rem) {
+  nav a:not(:last-child) { display: none; }
+  .panel { top: auto; bottom: max(1.5rem, env(safe-area-inset-bottom)); width: auto; right: 1.25rem; transform: none; gap: .8rem; }
+  .panel p { font-size: 1.05rem; line-height: 1.4; }
+  .panel .hecho { font-size: 1rem; }
+  .panel .meses { width: 100%; gap: .3rem; }
+  .meses button { min-height: 48px; padding: .15rem .35rem; font-size: .8rem; }
 }
-/* Señal perdida: una capa oscura con líneas que el arreglo se traga hacia el control */
-section::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: repeating-linear-gradient(#0000 0 3px, #0009 3px 5px), #04070fd0;
-  clip-path: circle(0 at var(--x, 20%) var(--y, 20%));
-  transition: clip-path .9s cubic-bezier(.7, 0, .2, 1);
-}
-section.rota::before { clip-path: circle(150vmax at var(--x, 20%) var(--y, 20%)); }
-#inicio::before { opacity: .45; }
-#inicio { padding-block: 2rem 6rem; }
-
-h1, h2 { font-family: Archivo, system-ui, sans-serif; margin: 0; }
-section.rota :is(h1, h2) { text-shadow: -.022em 0 #ff7a5c99, .022em 0 #7cc4ff99; }
-h1 { font-size: clamp(3.3rem, min(12.5vw, 18svh), 12.5rem); line-height: .92; font-weight: 600; font-stretch: 100%; letter-spacing: -.045em; transform-origin: 0 100%; margin: clamp(1rem, 5svh, 4rem) 0 1.5rem; }
-h1 .palabra { display: block; white-space: nowrap; }
-h1 .letra { display: inline-block; }
-h2 { font-size: clamp(2.3rem, 6.5vw, 5.5rem); line-height: 1; font-weight: 600; letter-spacing: -.035em; margin-bottom: 1.75rem; text-wrap: balance; }
-section:not(.rota) h1 { transition: rotate 1.2s cubic-bezier(.16, 1, .3, 1); }
-
-.arreglo { width: 100%; max-width: 40rem; margin-bottom: 2.5rem; padding: 1.2rem 1.4rem; border-radius: .5rem; background: #080d18e6; box-shadow: 0 0 0 1px var(--marcado); transition: box-shadow .6s; }
-section:not(.rota) .arreglo { box-shadow: 0 0 0 1px #ffffff33; }
-.arreglo label { display: block; font-weight: 600; margin-bottom: .5rem; }
-.linea { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-family: ui-monospace, Consolas, monospace; font-size: 1rem; }
-.linea output { min-width: 5.5ch; color: var(--marcado); }
-.linea input { flex: 1 1 9rem; min-width: 0; height: 44px; margin: 0; appearance: none; background: none; cursor: grab; }
-.linea input:active { cursor: grabbing; }
-.linea input::-webkit-slider-runnable-track { height: 2px; background: #ffffff66; }
-.linea input::-moz-range-track { height: 2px; background: #ffffff66; }
-.linea input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -11px; border-radius: 50%; background: var(--marcado); border: 0; box-shadow: 0 0 0 6px #ffc46b33; }
-.linea input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--marcado); border: 0; box-shadow: 0 0 0 6px #ffc46b33; }
-.linea select { min-height: 44px; padding: 0 .75rem; font: inherit; font-weight: 700; color: #000; background: var(--marcado); border: 0; border-radius: .3rem; cursor: pointer; }
-
-#inicio > p { font-size: 1.3rem; max-width: none; }
-#inicio .arreglo { margin-bottom: 1.5rem; }
-#sobre-mi .contenido p { font-size: clamp(1.45rem, 2.9vw, 2.5rem); line-height: 1.3; max-width: 34ch; font-weight: 500; }
-
-.ficha { position: relative; max-width: 60rem; perspective: 1100px; }
-.ficha article { position: relative; overflow: hidden; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: .6rem; background: var(--tinta); box-shadow: 0 0 0 1px #ffffff2e, 0 2rem 5rem #0009; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; }
-.ficha article::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--foil, .25); transition: opacity .4s;
-  background: radial-gradient(circle at var(--mx, 80%) var(--my, 10%), #fff3, #0000 35%), linear-gradient(115deg, #0000 20%, #7cc4ff33 38%, #ffffff40 50%, #ffc46b40 62%, #0000 80%) var(--mx, 70%) 0 / 250% 100%; }
-.ficha h3 { font-size: 1.25rem; margin: 1.75rem 0 .35rem; color: var(--marcado); }
-.cartel { position: absolute; inset: -1rem; display: grid; place-content: center; padding: 1.5rem; border-radius: .6rem; background: var(--marcado); color: #000; rotate: -2deg; text-align: center; font: 600 clamp(1.7rem, 4.2vw, 3.2rem)/1.1 Archivo, system-ui, sans-serif; }
-
-#tecnologias ul { display: flex; gap: .3em .6em; list-style: none; margin: 0; padding: 0; font: 600 clamp(1.7rem, 4.6vw, 3.6rem)/1.2 Archivo, system-ui, sans-serif; }
-#tecnologias li { flex: none; }
-#tecnologias ul.bolas { position: relative; display: block; height: min(50svh, 32rem); border-radius: .6rem; box-shadow: inset 0 0 0 1px #ffffff33; background: #080d1880; overflow: hidden; }
-.bolas li { position: absolute; left: 0; top: 0; display: grid; place-content: center; border-radius: 50%; color: #fff; font-weight: 500; cursor: grab; user-select: none; touch-action: none; will-change: transform; background: radial-gradient(circle at 35% 25%, #46566f, #18202f 65%); box-shadow: inset 0 0 0 1px #ffffff4d; }
-.bolas li:hover { box-shadow: inset 0 0 0 2px var(--marcado); color: var(--marcado); }
-.bolas li:active { cursor: grabbing; }
-
-#contacto ul { list-style: none; margin: 0; padding: 0; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
-#contacto a { color: inherit; text-decoration-color: var(--marcado); text-decoration-thickness: .06em; text-underline-offset: .2em; }
-
-.estado { position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; gap: .75rem; padding: .6rem clamp(1rem, 6vw, 6rem); background: #080d18f2; }
-.estado strong { font: 600 1.6rem/1 Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--marcado); }
-.estado p { margin: 0 auto 0 0; line-height: 1.2; }
-.estado button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 600; line-height: 1.1; border: 0; border-radius: .3rem; cursor: pointer; color: #000; background: var(--marcado); transition: scale .2s; }
-.estado #sonido { color: #fff; background: #ffffff26; }
-.estado button:active { scale: .92; }
-:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px #000; }
-
-/* Sin JavaScript la página se ve ya arreglada */
-html:not(.js) :is(.arreglo, .estado) { display: none; }
-
-@media (max-width: 34rem) {
-  .estado { font-size: .95rem; gap: .5rem; }
-  .estado strong { font-size: 1.35rem; }
-  .estado button { padding: 0 .75rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition: none !important; }
-}
+/* Sin JavaScript: todo el texto queda en una sola columna */
+html:not(.js) :is(.celular, .meses, .deuda, .boton) { display: none; }
+html:not(.js) :is(.viaje, .escena) { height: auto; }
+html:not(.js) .escena { position: static; }
+html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; transform: none; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .globo, .capa.pulso::after { animation: none; } .capa.pulso::after { opacity: 0; } }
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<canvas id="cielo" aria-hidden="true"></canvas>
-<canvas id="chispas" aria-hidden="true"></canvas>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="262 290 498 334">
+    <path fill="#0a5cff" d="M511 300 642 376v54l-41-25v-6l-90-53-90 53v101l-42-24V376z"/>
+    <path fill="#fff" d="m379 476 42 24v13l90 51 89-51v-30H493l49-37h100v90l-131 78-132-78z"/>
+    <g fill="#fff"><rect x="323" y="392" width="26" height="128" rx="12"/><rect x="292" y="411" width="25" height="86" rx="12"/><rect x="272" y="446" width="15" height="20" rx="4"/><path d="M349 446h22v20h-22z"/><rect x="673" y="392" width="25" height="128" rx="12"/><rect x="704" y="411" width="25" height="86" rx="12"/><rect x="735" y="446" width="15" height="20" rx="4"/><path d="M651 446h22v20h-22z"/></g>
+  </symbol>
+</svg>
 
-<!--
-  Cada control edita una propiedad real de CSS:
-  data-en = elemento, data-prop = propiedad, data-mal = valor roto,
-  data-bien = valor final, data-margen = cuánto puede faltar para darlo por bueno.
--->
+<header>
+  <a href="#inicio">Maximo Alvarado</a>
+  <nav aria-label="Capas de la aplicación">
+    <a href="#pantalla">Pantalla</a><a href="#bot">Bot</a><a href="#logica">Lógica</a><a href="#datos">Datos</a><a href="#contacto">Contacto</a>
+  </nav>
+</header>
 
-<section id="inicio">
-  <div class="arreglo">
-    <label for="c1">Esta página tiene cinco errores. El primero: mi nombre está torcido. Enderezalo.</label>
-    <div class="linea"><span>rotate:</span>
-      <input id="c1" type="range" min="-12" max="12" step="0.5" data-en="h1" data-prop="rotate" data-unidad="deg" data-mal="-12" data-bien="0" data-margen="0.5"><output for="c1"></output></div>
-  </div>
-  <h1 aria-label="Maximo Alvarado">Maximo Alvarado</h1>
-  <p>Programador. Hago aplicaciones web y arreglo lo que se rompe, empezando por esta página.</p>
-</section>
+<main class="viaje">
+  <div class="escena">
+    <div class="celular" aria-hidden="true">
+      <div class="sombra"></div>
+      <div class="pieza dorso"><svg><use href="#logo"/></svg></div>
 
-<section id="sobre-mi">
-  <div class="arreglo">
-    <label for="c2">Acá hay un texto que casi no se ve. Subile la opacidad.</label>
-    <div class="linea"><span>opacity:</span>
-      <input id="c2" type="range" min="0" max="1" step="0.02" data-en="#sobre-mi .contenido" data-prop="opacity" data-mal="0.04" data-bien="1" data-margen="0.08"><output for="c2"></output></div>
-  </div>
-  <div class="contenido">
-    <h2>Sobre mí</h2>
-    <p>Me gustan los problemas que entran en una pregunta. ¿Quién debe la cuota este mes? De ahí salió GymManager.</p>
-    <p>Escribo el código, lo rompo, lo arreglo y recién ahí me voy a dormir. Busco proyectos que alguien use de verdad.</p>
-  </div>
-</section>
+      <div class="pieza capa" id="c-datos">
+        <div class="tabla"><strong>gyms</strong><div class="cols"><span>id</span><span>name</span><span></span><span>status</span></div><div><span>1</span><span>Central</span><span></span><span>active</span></div></div>
+        <div class="tabla"><strong>clientes</strong><div class="cols"><span>id</span><span>gym_id</span><span>nombre</span><span>estado</span></div><div><span>27</span><span>1</span><span>Ana</span><span>true</span></div></div>
+        <div class="tabla"><strong>cuotas_mensuales</strong><div class="cols"><span>gym_id</span><span>mes</span><span>anio</span><span>valor</span></div><div><span>1</span><span>8</span><span>2026</span><span>20000</span></div><div><span>1</span><span>11</span><span>2026</span><span>24000</span></div></div>
+        <div class="tabla"><strong>pagos</strong><div class="cols"><span>mes</span><span>anio</span><span>monto</span><span>is_voided</span></div><section id="filas"></section></div>
+      </div>
 
-<section id="proyecto">
-  <div class="arreglo">
-    <label for="c3">Un cartel tapa mi proyecto. Mandalo para atrás.</label>
-    <div class="linea"><span>z-index:</span>
-      <select id="c3" data-en=".cartel" data-prop="z-index" data-mal="999" data-bien="-1"><option>999</option><option>1</option><option>-1</option></select></div>
-  </div>
-  <div class="ficha">
-    <div class="cartel" aria-hidden="true">Detrás de este cartel hay un proyecto</div>
-    <article>
-      <h2>GymManager</h2>
-      <p>Una aplicación web para dueños de gimnasios de barrio: clientes, pagos, asistencia y deudas en un solo lugar.</p>
-      <h3>Lo más difícil</h3>
-      <p>Calcular bien cuánto debe cada persona. Hay pagos anulados, cambios de año y cuotas que cambian de precio, así que escribí 11 pruebas solo para las deudas.</p>
-      <h3>Lo que más me gusta</h3>
-      <p>El bot de WhatsApp: los pagos se registran conversando, sin abrir la aplicación.</p>
-      <h3>Hecho con</h3>
-      <p>Python, Flask, PostgreSQL y Twilio.</p>
-    </article>
-  </div>
-</section>
+      <div class="pieza capa" id="c-logica">
+<pre><i>while</i> (anio, mes) &lt;= (anio_actual,
+                      mes_actual):
 
-<section id="tecnologias">
-  <div class="arreglo">
-    <label for="c4">La lista se escapa por la derecha. Hacé que baje de renglón.</label>
-    <div class="linea"><span>flex-wrap:</span>
-      <select id="c4" data-en="#tecnologias ul" data-prop="flex-wrap" data-mal="nowrap" data-bien="wrap"><option>nowrap</option><option>wrap</option></select></div>
-  </div>
-  <h2>Con qué trabajo</h2>
-  <ul>
-    <li>Python</li><li>Flask</li><li>SQLAlchemy</li><li>PostgreSQL</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>Bootstrap</li><li>Twilio</li><li>Git</li><li>Render</li>
-  </ul>
-</section>
+    <i>if</i> (anio, mes) <i>not in</i> \
+            meses_pagados:
+        periodos.append({
+            'mes': mes,
+            'anio': anio
+        })
 
-<section id="contacto">
-  <div class="arreglo">
-    <label for="c6">Mi contacto quedó en miniatura. Agrandalo.</label>
-    <div class="linea"><span>font-size:</span>
-      <input id="c6" type="range" min="2" max="32" data-en="#contacto ul" data-prop="font-size" data-unidad="px" data-mal="2" data-bien="32" data-margen="3"><output for="c6"></output></div>
-  </div>
-  <h2>Hablemos</h2>
-  <ul>
-    <li><a href="https://github.com/Maxi-avv">github.com/Maxi-avv</a></li>
-  </ul>
-</section>
+    mes += 1
 
+    <i>if</i> mes > 12:
+        mes = 1
+        anio += 1
+
+<i>return</i> periodos</pre>
+        <div class="cuenta mono"></div>
+      </div>
+
+      <div class="pieza capa" id="c-bot"><div class="cabeza">GymManager</div><div class="chat"></div></div>
+
+      <div class="pieza capa" id="c-pantalla">
+        <div class="barra">Dashboard <svg height="28"><use href="#logo"/></svg></div>
+        <div class="datos">
+          <div class="dato">Clientes activos<b>48</b></div>
+          <div class="dato">Adeudan<b id="v-adeudan"></b></div>
+          <div class="dato">Al día<b id="v-aldia"></b></div>
+          <div class="dato">Cuota actual<b>$24 mil</b></div>
+          <div class="dato">Ingresos del mes<b id="v-ingresos"></b></div>
+        </div>
+        <div class="lista">Últimos pagos<div id="v-pagos"></div></div>
+        <div class="lista estado">Estado de pago de este mes<div class="barras"><i id="b-aldia"></i><i></i></div></div>
+        <div class="accion">Registrar pago</div>
+        <div class="brillo"></div>
+      </div>
+    </div>
+
+    <section class="panel" data-tono="claro">
+      <h1>Maximo Alvarado</h1>
+      <p>Programador. Hago aplicaciones web completas, desde la pantalla hasta la base de datos.</p>
+      <p class="hecho">Bajá y te desarmo una.</p>
+    </section>
+    <section class="panel" data-tono="claro">
+      <h2>Esto es GymManager</h2>
+      <p>Una aplicación web para dueños de gimnasios de barrio. Por fuera se ve una pantalla. Por dentro son cuatro capas que trabajan juntas.</p>
+    </section>
+    <section class="panel" data-tono="oscuro">
+      <h2>La pantalla</h2>
+      <p>Lo primero que ve el dueño: quién está al día, quién debe y cuánto entró este mes.</p>
+      <p class="hecho">Hecha con HTML, CSS, JavaScript y Bootstrap.</p>
+    </section>
+    <section class="panel" data-tono="claro">
+      <h2>El bot de WhatsApp</h2>
+      <p>El dueño registra un pago conversando, sin abrir la aplicación. Probalo y mirá cómo cambian las otras capas.</p>
+      <button class="boton" type="button" id="pagar">Registrar el pago de Ana</button>
+      <p class="hecho">Hecho con Python y Twilio.</p>
+    </section>
+    <section class="panel" data-tono="claro">
+      <h2>La lógica</h2>
+      <p>¿Cuánto debe cada uno? Se cuenta desde el mes siguiente al alta, con el precio que tenía cada mes. Tocá los meses.</p>
+      <div class="meses" role="group" aria-label="Meses pagados por Ana"></div>
+      <p class="deuda" role="status"></p>
+      <p class="hecho">Escrita en Python con Flask, con 11 pruebas solo para las deudas.</p>
+    </section>
+    <section class="panel" data-tono="oscuro">
+      <h2>Los datos</h2>
+      <p>Cada pago queda unido a un cliente y a su gimnasio. Si se anula, se marca como anulado, pero no se borra.</p>
+      <p class="hecho">PostgreSQL y SQLAlchemy. Los datos que ves acá son de ejemplo.</p>
+    </section>
+    <section class="panel" data-tono="claro">
+      <h2>¿Armamos la próxima?</h2>
+      <p>Busco proyectos que alguien use de verdad.</p>
+      <a class="correo" href="mailto:maxmes1119@gmail.com">maxmes1119@gmail.com</a>
+      <p><a href="https://github.com/Maxi-avv">Mi código en GitHub</a></p>
+    </section>
+  </div>
 </main>
 
-<div class="estado">
-  <strong aria-hidden="true"></strong>
-  <p role="status"></p>
-  <button type="button" id="sonido" aria-pressed="false">Sonido</button>
-  <button type="button" id="todo"></button>
-</div>
-
-<script id="sombra" type="x-shader/x-fragment">
-precision highp float;
-uniform vec2 r, m;       // tamaño y mouse
-uniform float t, p, g;   // tiempo, amanecer (0 a 1), interferencia
-uniform vec3 o[4];       // ondas: x, y, edad en segundos
-float azar(vec2 v) { v = fract(v * vec2(123.34, 456.21)); v += dot(v, v + 45.32); return fract(v.x * v.y); }
-float ruido(vec2 v) {
-  vec2 i = floor(v), f = fract(v); f = f * f * (3. - 2. * f);
-  return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + 1.), f.x), f.y);
-}
-float nube(vec2 v) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * ruido(v); v = v * 2.03 + 17.; a *= .5; } return s; }
-void main() {
-  float a = r.x / r.y;
-  vec2 q = gl_FragCoord.xy / r.y;
-  float brillo = 0.;
-  for (int i = 0; i < 4; i++) {
-    vec2 d = q - o[i].xy * vec2(a, 1.); float l = length(d) + .001;
-    float w = exp(-pow((l - o[i].z * 1.1) * 8., 2.)) * exp(-o[i].z * 1.5);
-    q += d / l * w * .10; brillo += w;
-  }
-  vec2 sol = q;  // el sol recibe las ondas pero no la lupa del cursor
-  vec2 dm = q - m * vec2(a, 1.);
-  q -= dm * exp(-dot(dm, dm) * 10.) * .22;
-  float paso = floor(t * 3.), fila = floor(q.y * 34.);
-  q.x += g * step(.84, azar(vec2(fila, paso))) * (azar(vec2(paso, fila)) - .5) * .22;
-  vec2 s = q * 1.7;
-  float n = nube(s + vec2(t * .06, -t * .04));
-  float f = nube(s + 2.6 * vec2(n, nube(s + 5.2 - t * .05)));
-  vec3 alto  = mix(vec3(.010, .016, .040), vec3(.05, .11, .24), p);
-  vec3 medio = mix(vec3(.018, .035, .090), vec3(.27, .25, .37), p);
-  vec3 bajo  = mix(vec3(.030, .080, .160), vec3(.82, .43, .26), p);
-  float h = clamp(q.y + (f - .45) * .9, 0., 1.);
-  vec3 c = mix(mix(bajo, medio, smoothstep(0., .45, h)), alto, smoothstep(.45, 1., h));
-  c += pow(f, 3.) * mix(vec3(.10, .42, .60), vec3(.75, .45, .32), p) * .7;
-  vec2 e = q * 42., ie = floor(e);
-  float z = azar(ie);
-  c += step(.94, z) * smoothstep(.13, 0., length(fract(e) - .5)) * (.6 + .4 * sin(t * 2. + z * 90.)) * (1. - p);
-  float d = length(sol - vec2(a * .76, mix(-.5, .3, p))) + (f - .45) * .012;
-  c += exp(-d * 3.) * p * vec3(1., .55, .25) * .6;
-  c = mix(c, vec3(1., .87, .66), smoothstep(.135, .125, d / min(1., a * .9 + .2)) * smoothstep(0., .3, p) * (1. - .75 * smoothstep(.42, .62, f)));  // las nubes pasan por delante del sol
-  c += brillo * vec3(.30, .38, .50);
-  c += (azar(gl_FragCoord.xy + fract(t)) - .5) * .022;
-  gl_FragColor = vec4(c, 1.);
-}
-</script>
 <script>
 const $ = s => document.querySelector(s);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const titulos = document.querySelectorAll('h2');
-const controles = [...document.querySelectorAll('[data-prop]')];
-const estado = $('.estado p'), hora = $('.estado strong'), boton = $('#todo'), botonSonido = $('#sonido');
-const rotas = () => document.querySelectorAll('section.rota').length;
-const azar = (a, b) => a + Math.random() * (b - a);
-const reloj = min => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(Math.floor(min % 60)).padStart(2, '0');
-const COLORES = ['#ffc46b', '#ffffff', '#9fc3e8'];
-const mouse = { x: -9999, y: -9999 };
-let interferencia = 1, amanecer = 0;
+const pesos = n => '$' + n.toLocaleString('es-AR');
+const esperar = ms => new Promise(f => setTimeout(f, ms));
 
-/* ---------- Los errores ---------- */
-function poner(c, valor) {
-  c.value = valor;
-  const { en, prop, unidad = '' } = c.dataset;
-  $(en).style.setProperty(prop, c.value + unidad);
-  if (c.nextElementSibling) c.nextElementSibling.value = c.value + unidad;
+/* ---------- Un solo estado para todas las capas ---------- */
+const HOY = { mes: 12, anio: 2026 }, ALTA = { mes: 7, anio: 2026 };
+const NOMBRES = { 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre' };
+const CUOTAS = { 8: 20000, 9: 20000, 10: 20000, 11: 24000, 12: 24000 };
+const pagados = new Set([8, 9, 10, 11]);
+
+// Mismo recorrido que Cliente._periodos_adeudados() en GymManager
+function periodosAdeudados(alta, hoy, pagos) {
+  const periodos = [];
+  let mes = alta.mes + 1, anio = alta.anio;
+  if (mes > 12) { mes = 1; anio++; }
+  while (anio < hoy.anio || (anio === hoy.anio && mes <= hoy.mes)) {
+    if (!pagos.has(mes)) periodos.push(mes);
+    if (++mes > 12) { mes = 1; anio++; }
+  }
+  return periodos;
 }
+const totalDe = periodos => periodos.reduce((t, m) => t + CUOTAS[m], 0);
 
-function mostrarEstado() {
-  const n = rotas();
-  estado.textContent = n === 0 ? 'Todo en orden' : n === 1 ? 'Queda 1 error' : `Quedan ${n} errores`;
-  boton.textContent = n ? 'Arreglar todo' : 'Romper todo';
-}
-
-function arreglar(c) {
-  const seccion = c.closest('section'), estaba = seccion.classList.contains('rota');
-  poner(c, c.dataset.bien);
-  seccion.classList.remove('rota');
-  if (estaba) festejar(c, seccion);
-}
-
-function romper(c) {
-  poner(c, c.dataset.mal);
-  c.closest('section').classList.add('rota');
-  if (c.id === 'c4') soltarBolas(false);
-}
-
-function alMover({ target: c }) {
-  const { bien, margen } = c.dataset;
-  const arreglada = !c.closest('section').classList.contains('rota');
-  const acierta = margen ? Math.abs(c.value - bien) <= margen : c.value === bien;
-  // Una vez arreglada queda fija, así no parpadea si se sigue arrastrando
-  if (arreglada || acierta) arreglar(c); else poner(c, c.value);
-  mostrarEstado();
-}
-
-/* ---------- Festejo ---------- */
-function festejar(c, seccion) {
-  const b = c.getBoundingClientRect(), s = seccion.getBoundingClientRect();
-  const x = b.left + b.width / 2, y = b.top + b.height / 2;
-  seccion.style.setProperty('--x', x - s.left + 'px');
-  seccion.style.setProperty('--y', y - s.top + 'px');
-  if (c.id === 'c4') soltarBolas(true);
-  sonar(controles.length - rotas());
-  if (quieto) return;
-  // Si el arreglo pasa fuera de la pantalla, la onda sale del centro
-  const visible = y > 0 && y < innerHeight;
-  const cx = visible ? x : innerWidth / 2, cy = visible ? y : innerHeight / 2;
-  onda(cx, cy);
-  const texto = [`${c.dataset.prop}: ${c.value}`, '{', '}', ';'];
-  if (visible) for (let i = 0; i < 26; i++) chispa(cx, cy, azar(2, 9), texto[i % texto.length], azar(11, 17));
-  seccion.querySelectorAll('h2').forEach(revolver);
-  if (c.id === 'c3') $('.cartel').animate([
-    { translate: '0 0', zIndex: 999 }, { translate: '65% -8%', rotate: '5deg', zIndex: 999, offset: .5 },
-    { translate: '65% -8%', rotate: '5deg', zIndex: -1, offset: .5 }, { translate: '0 0', zIndex: -1 }], { duration: 900, easing: 'ease-in-out' });
-  if (rotas() === 0) setTimeout(() => onda(innerWidth * .76, innerHeight * .7), 700);
-}
-
-function revolver(el) {
-  const final = el.dataset.texto ??= el.textContent, signos = '!<>-_{}[]=+*?#%&';
-  const inicio = performance.now(), dura = 750;
-  (function paso(ahora) {
-    const k = Math.min(1, (ahora - inicio) / dura) * final.length;
-    el.textContent = [...final].map((l, i) => i < k || l === ' ' ? l : signos[Math.random() * signos.length | 0]).join('');
-    if (k < final.length) requestAnimationFrame(paso);
-  })(inicio);
-}
-
-/* ---------- Sonido (apagado hasta que lo prendan) ---------- */
-let audio;
-function sonar(paso) {
-  if (botonSonido.getAttribute('aria-pressed') !== 'true') return;
-  audio ??= new AudioContext();
-  [0, 4, 7, 12].forEach((semi, i) => {
-    const osc = audio.createOscillator(), vol = audio.createGain(), t0 = audio.currentTime + i * .07;
-    osc.type = paso ? 'sine' : 'triangle';
-    osc.frequency.value = paso ? 220 * 2 ** ((paso * 2 + semi) / 12) : 220 / (i + 1);
-    vol.gain.setValueAtTime(.12, t0);
-    vol.gain.exponentialRampToValueAtTime(.001, t0 + .4);
-    osc.connect(vol).connect(audio.destination);
-    osc.start(t0); osc.stop(t0 + .4);
+function pintar(nuevo) {
+  const debe = periodosAdeudados(ALTA, HOY, pagados), total = totalDe(debe);
+  $('.meses').querySelectorAll('button').forEach(b => {
+    const si = pagados.has(+b.dataset.mes);
+    b.setAttribute('aria-pressed', si);
+    b.lastElementChild.textContent = si ? 'pagado' : 'debe';
   });
-}
-botonSonido.addEventListener('click', () => {
-  const on = botonSonido.getAttribute('aria-pressed') !== 'true';
-  botonSonido.setAttribute('aria-pressed', on);
-  botonSonido.style.background = on ? '#ffc46b' : '';
-  botonSonido.style.color = on ? '#000' : '';
-  if (on) sonar(1);
-});
-
-/* ---------- Cielo (WebGL) ---------- */
-const cielo = $('#cielo'), gl = cielo.getContext('webgl', { antialias: false });
-const ondas = Array.from({ length: 4 }, () => ({ x: 0, y: 0, t: -99 }));
-let sigOnda = 0, u;
-function onda(x, y) { ondas[sigOnda++ % 4] = { x: x / innerWidth, y: 1 - y / innerHeight, t: performance.now() / 1000 }; }
-if (gl) {
-  const prog = gl.createProgram();
-  for (const [tipo, codigo] of [[gl.VERTEX_SHADER, 'attribute vec2 v; void main() { gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, $('#sombra').textContent]]) {
-    const sh = gl.createShader(tipo);
-    gl.shaderSource(sh, codigo); gl.compileShader(sh); gl.attachShader(prog, sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
-  }
-  gl.linkProgram(prog); gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'v'); gl.linkProgram(prog); gl.useProgram(prog);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  u = Object.fromEntries(['r', 'm', 't', 'p', 'g', 'o'].map(n => [n, gl.getUniformLocation(prog, n)]));
-}
-const suave = { x: .5, y: .5 };
-function pintarCielo(seg) {
-  if (!gl) return;
-  suave.x += ((mouse.x < 0 ? .5 : mouse.x / innerWidth) - suave.x) * .08;
-  suave.y += ((mouse.x < 0 ? .5 : 1 - mouse.y / innerHeight) - suave.y) * .08;
-  gl.uniform2f(u.r, cielo.width, cielo.height);
-  gl.uniform2f(u.m, suave.x, suave.y);
-  gl.uniform1f(u.t, seg); gl.uniform1f(u.p, amanecer); gl.uniform1f(u.g, interferencia);
-  gl.uniform3fv(u.o, ondas.flatMap(w => [w.x, w.y, seg - w.t]));
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  $('.deuda').textContent = debe.length ? `Ana debe ${debe.length} ${debe.length === 1 ? 'mes' : 'meses'}: ${pesos(total)}` : 'Ana está al día';
+  $('.cuenta').innerHTML = Object.keys(NOMBRES).map(m => `<div class="${pagados.has(+m) ? '' : 'debe'}"><span>${NOMBRES[m]}</span><span>${pagados.has(+m) ? 'pagado' : pesos(CUOTAS[m])}</span></div>`).join('') + `<div class="total"><span>Total</span><span>${pesos(total)}</span></div>`;
+  $('#filas').innerHTML = [...pagados].sort((a, b) => a - b).map(m => `<div class="${m === nuevo ? 'nueva' : ''}"><span>${m}</span><span>2026</span><span>${CUOTAS[m]}</span><span>false</span></div>`).join('');
+  const alDia = 36 + (debe.length ? 0 : 1);
+  $('#v-aldia').textContent = alDia;
+  $('#b-aldia').style.width = alDia / 48 * 100 + '%';
+  $('#v-adeudan').textContent = 48 - alDia;
+  $('#v-ingresos').textContent = pesos(864000 + (pagados.has(12) ? CUOTAS[12] : 0));
+  $('#v-pagos').innerHTML = [...(pagados.has(12) ? ['Ana Ruiz'] : []), 'Bruno Sosa', 'Carla Díaz', 'Leo Paz'].slice(0, 3).map(n => `<div class="fila"><span>${n}</span><span class="mono">$24.000</span></div>`).join('');
 }
 
-/* ---------- Partículas ---------- */
-const lienzo = $('#chispas'), ctx = lienzo.getContext('2d');
-let chispas = [];
-function chispa(x, y, fuerza, texto, tam) {
-  if (chispas.length > 450) return;
-  const ang = azar(0, 7);
-  chispas.push({ x, y, vx: Math.cos(ang) * fuerza, vy: Math.sin(ang) * fuerza - fuerza * .3, giro: azar(-.5, .5), vg: azar(-.03, .03), vida: 1, texto, tam, color: COLORES[Math.random() * 3 | 0] });
-}
-function pintarChispas(k) {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  ctx.textAlign = 'center';
-  for (const c of chispas) {
-    c.vx *= .97 ** k; c.vy = c.vy * .97 ** k + .06 * k; c.x += c.vx * k; c.y += c.vy * k; c.giro += c.vg * k; c.vida -= .016 * k;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, c.vida); ctx.fillStyle = c.color; ctx.font = `400 ${c.tam}px ui-monospace, Consolas, monospace`;
-    ctx.translate(c.x, c.y); ctx.rotate(c.giro); ctx.fillText(c.texto, 0, 0);
-    ctx.restore();
-  }
-  chispas = chispas.filter(c => c.vida > 0);
-}
-
-/* ---------- Letras elásticas del nombre ---------- */
-const h1 = $('h1');
-h1.innerHTML = h1.textContent.split(' ').map(p => `<span class="palabra" aria-hidden="true">${[...p].map(l => `<span class="letra">${l}</span>`).join('')}</span>`).join('');
-const letras = [...h1.querySelectorAll('.letra')];
-function moverLetras(seg) {
-  if (h1.getBoundingClientRect().bottom < 0) return;
-  const cajas = letras.map(l => l.getBoundingClientRect());
-  letras.forEach((l, i) => {
-    const b = cajas[i], d = Math.hypot(b.left + b.width / 2 - mouse.x, b.top + b.height / 2 - mouse.y);
-    const cerca = Math.exp(-((d / (innerWidth * .11)) ** 2)), ola = Math.sin(seg * 1.8 - i * .55) * .5 + .5;
-    l.style.transform = `translateY(${(ola - .5) * 2.5 - cerca * 5}%)`;
-    // Cambiar el ancho rehace el layout: solo se hace en las letras que toca el cursor
-    if (Math.abs(cerca - (l.cerca ?? 0)) < .02) return;
-    l.cerca = cerca;
-    l.style.fontStretch = 100 + cerca * 25 + '%';
-    l.style.color = `color-mix(in srgb, #ffc46b ${Math.round(cerca * 100)}%, #fff)`;
-  });
-}
-
-/* ---------- Pelotas de tecnologías ---------- */
-const caja = $('#tecnologias ul');
-let bolas = [];
-function soltarBolas(si) {
-  if (quieto) return;
-  caja.classList.toggle('bolas', si);
-  const escala = innerWidth < 600 ? .72 : 1.15;
-  bolas = [...caja.children].map((el, i) => {
-    const r = (22 + el.textContent.length * 4.6) * escala;
-    el.style.cssText = si ? `width:${r * 2}px;height:${r * 2}px;font-size:${escala}rem` : '';
-    return { el, r, x: azar(r, Math.max(r, caja.clientWidth - r)), y: -r - i * 70, vx: azar(-4, 4), vy: 0, giro: 0 };
-  });
-  if (!si) bolas = [];
-}
-function moverBolas(k) {
-  if (!bolas.length) return;
-  const W = caja.clientWidth, H = caja.clientHeight;
-  for (const b of bolas) {
-    if (!b.agarrada) { b.vy += .55 * k; b.x += b.vx * k; b.y += b.vy * k; b.vx *= .995; }
-    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
-    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
-    if (b.y > H - b.r) { b.y = H - b.r; b.vy = Math.abs(b.vy) > 1.5 ? -Math.abs(b.vy) * .68 : 0; b.vx *= .98; }
-  }
-  for (let v = 0; v < 3; v++) for (let i = 0; i < bolas.length; i++) for (let j = i + 1; j < bolas.length; j++) {
-    const a = bolas[i], b = bolas[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, falta = a.r + b.r - d;
-    if (falta <= 0) continue;
-    const nx = dx / d, ny = dy / d, choque = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-    if (!a.agarrada) { a.x -= nx * falta / 2; a.y -= ny * falta / 2; }
-    if (!b.agarrada) { b.x += nx * falta / 2; b.y += ny * falta / 2; }
-    if (choque > 0) { const e = choque * .85; a.vx -= nx * e; a.vy -= ny * e; b.vx += nx * e; b.vy += ny * e; }
-  }
-  for (const b of bolas) {
-    b.giro = (b.giro + b.vx / b.r * k * .3) * .95;
-    b.el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px) rotate(${b.giro}rad)`;
-  }
-}
-caja.addEventListener('pointerdown', e => {
-  const b = bolas.find(b => b.el === e.target);
+$('.meses').innerHTML = Object.keys(NOMBRES).map(m => `<button type="button" data-mes="${m}"><span>${NOMBRES[m].slice(0, 3)}</span><span></span></button>`).join('');
+$('.meses').addEventListener('click', e => {
+  const b = e.target.closest('button');
   if (!b) return;
-  b.agarrada = true;
-  b.el.setPointerCapture(e.pointerId);
-  const mover = ev => {
-    const c = caja.getBoundingClientRect(), x = ev.clientX - c.left, y = ev.clientY - c.top;
-    const tope = v => Math.max(-28, Math.min(28, v));
-    b.vx = tope(x - b.x); b.vy = tope(y - b.y); b.x = x; b.y = y;
-  };
-  const soltar = () => { b.agarrada = false; b.el.removeEventListener('pointermove', mover); };
-  b.el.addEventListener('pointermove', mover);
-  b.el.addEventListener('lostpointercapture', soltar, { once: true });
+  const m = +b.dataset.mes, pago = !pagados.has(m);
+  pago ? pagados.add(m) : pagados.delete(m);
+  pintar(pago ? m : undefined);
+  latir();
 });
 
-/* ---------- Tarjeta 3D ---------- */
-const ficha = $('.ficha');
-if (!quieto) ficha.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  const b = ficha.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
-  for (const [k, v] of Object.entries({ '--ry': (x - .5) * 9 + 'deg', '--rx': (.5 - y) * 7 + 'deg', '--mx': x * 100 + '%', '--my': y * 100 + '%', '--foil': .9 })) ficha.style.setProperty(k, v);
-});
-ficha.addEventListener('pointerleave', () => ['--ry', '--rx', '--foil'].forEach(k => ficha.style.removeProperty(k)));
-
-/* ---------- Bucle general ---------- */
-let ultimoY = scrollY, inclinacion = 0, antes = performance.now();
-function medir() {
-  const e = Math.min(devicePixelRatio, 2);
-  lienzo.width = innerWidth * e; lienzo.height = innerHeight * e; ctx.setTransform(e, 0, 0, e, 0, 0);
-  // El cielo se dibuja a menos resolución: es difuso y así no exige a los celulares
-  cielo.width = Math.min(innerWidth * .5, 640); cielo.height = cielo.width * innerHeight / innerWidth;
-  gl?.viewport(0, 0, cielo.width, cielo.height);
+function latir() {
+  ['#c-bot', '#c-logica', '#c-datos', '#c-pantalla'].forEach((id, i) => setTimeout(() => {
+    const el = $(id);
+    el.classList.remove('pulso'); void el.offsetWidth; el.classList.add('pulso');
+  }, i * 130));
 }
-function cuadro(ahora) {
-  const k = Math.min(3, (ahora - antes) / 16.7), n = rotas();
+
+/* ---------- Chat: respuestas textuales del bot ---------- */
+const CHARLA = [
+  ['yo', 'PAGO'],
+  ['', '💰 Registro de pago\n\nPasame el nombre del cliente.'],
+  ['yo', 'Ana'],
+  ['', 'Cliente: Ana Ruiz\n\n¿Para qué mes?\n\nFormato: MM/YYYY\nEjemplo: 05/2026'],
+  ['yo', '12/2026'],
+  ['', 'Monto sugerido: $24.000\n\nMétodo de pago:\n\n- EFECTIVO\n- TRANSFERENCIA\n- MERCADO PAGO'],
+  ['yo', 'TRANSFERENCIA'],
+  ['', '✅ Confirmar pago\n\nCliente: Ana Ruiz\nMonto: $24000\nMes: 12/2026\nMétodo: TRANSFERENCIA'],
+  ['yo', 'CONFIRMAR'],
+  ['', '✅ Pago registrado correctamente.\n\nCliente: Ana Ruiz\nMonto: $24000'],
+];
+const chat = $('.chat'), pagar = $('#pagar');
+function globo([quien, texto]) {
+  const d = document.createElement('div');
+  d.className = 'globo ' + quien;
+  d.textContent = texto;
+  chat.append(d);
+  while (chat.children.length > 7) chat.firstChild.remove();
+}
+pagar.addEventListener('click', async () => {
+  pagar.disabled = true;
+  pagar.textContent = 'Conversando…';
+  chat.replaceChildren();
+  pagados.delete(12); pintar();
+  for (const m of CHARLA) { globo(m); await esperar(quieto ? 0 : m[0] ? 450 : 800); }
+  pagados.add(12); pintar(12); latir();
+  pagar.textContent = 'Pago registrado. Repetir';
+  pagar.disabled = false;
+});
+CHARLA.slice(0, 6).forEach(globo);
+pintar();
+
+/* ---------- Celular ---------- */
+const cel = $('.celular'), escena = $('.escena'), brillo = $('.brillo');
+// El grosor son láminas apiladas entre el dorso y la pantalla
+const laminas = Array.from({ length: 7 }, () => { const d = document.createElement('div'); d.className = 'pieza caja'; cel.append(d); return d; });
+const dorso = $('.dorso'), sombra = $('.sombra');
+const capas = ['#c-pantalla', '#c-bot', '#c-logica', '#c-datos'].map($);
+
+/* Una pose por parada: giro x, y, z, escala, corrimiento x, y;
+   por capa: z, x, y, opacidad; y al final la z del chasis. */
+const CERRADO = [13, 0, 0, 1, 5, 0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0];
+const IDA = [560, -200, -160, 0];  // capa ya vista: pasa de largo junto a la cámara
+const lectura = [22, -16, 24, -20];
+const activa = i => [4, lectura[i], 0, .9, 0, 14, ...capas.flatMap((_, c) => c < i ? IDA : [110 - (c - i) * 150, 0, 0, 1]), 110 - (4 - i) * 150];
+const POSES = [
+  [8, -28, 4, .97, 0, 10, ...CERRADO],
+  [57, 0, -40, .66, -50, 10, 310, 0, 0, 1, 155, 0, 0, 1, 0, 0, 0, 1, -155, 0, 0, 1, -310],
+  activa(0), activa(1), activa(2), activa(3),
+  [6, 336, -4, .96, 0, 0, ...CERRADO],
+];
+const FONDOS = [[10, 72, 240], [13, 17, 23], [221, 227, 236], [4, 58, 52], [16, 21, 31], [245, 158, 11], [10, 72, 240]];
+const paneles = [...document.querySelectorAll('.panel')];
+const enlaces = [...document.querySelectorAll('nav a')];
+const ULTIMA = POSES.length - 1;
+
+// Paradas para los enlaces del menú: anclas comunes dentro del recorrido
+['inicio', 'gymmanager', 'pantalla', 'bot', 'logica', 'datos', 'contacto'].forEach((id, i) => {
+  const a = document.createElement('span');
+  a.id = id; a.className = 'parada'; a.style.top = `calc(${i / ULTIMA} * (100% - 100svh))`;
+  $('.viaje').prepend(a);
+});
+
+const suave = t => t * t * (3 - 2 * t);
+const mezclar = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+let antes = performance.now(), pos = quieto ? 0 : 1, giro = 0, giroX = 0, arrastre = null, actual = -1;
+const raton = { x: 0, y: 0, sx: 0, sy: 0 };
+
+function destino() {
+  const v = $('.viaje'), max = v.offsetHeight - innerHeight;
+  return Math.max(0, Math.min(1, (scrollY - v.offsetTop) / max)) * ULTIMA;
+}
+
+function cuadro(ahora = 0) {
+  const paso = ms => 1 - Math.exp(-Math.min(100, Math.max(0, ahora - antes)) / ms);
+  const k = paso(170), kr = paso(220);
   antes = ahora;
-  amanecer += (1 - n / controles.length - amanecer) * (quieto ? 1 : .035 * k);
-  interferencia += (n / controles.length - interferencia) * (quieto ? 1 : .05 * k);
-  if (quieto) interferencia = 0;
-  hora.textContent = reloj(259 + amanecer * 141.5);
-  pintarCielo(quieto ? 10 : ahora / 1000);
-  if (!quieto) {
-    inclinacion += (Math.max(-4, Math.min(4, (scrollY - ultimoY) * -.1)) - inclinacion) * .15;
-    ultimoY = scrollY;
-    // Directo en cada título: una variable CSS en la raíz recalcularía toda la página en cada cuadro
-    if (Math.abs(inclinacion) > .02) titulos.forEach(h => h.style.transform = `skewX(${inclinacion.toFixed(2)}deg)`);
-    moverLetras(ahora / 1000); moverBolas(k); pintarChispas(k);
-    requestAnimationFrame(cuadro);
+  const meta = quieto ? Math.round(destino()) : destino();
+  pos = quieto ? meta : pos + (meta - pos) * k;
+  const i = Math.min(ULTIMA - 1, Math.floor(pos)), f = pos - i;
+  // Cada parada se queda quieta un rato para poder leerla
+  const t = suave(Math.max(0, Math.min(1, (f - .22) / .56)));
+  const p = mezclar(POSES[i], POSES[i + 1], t);
+
+  if (!arrastre) { giro *= 1 - kr; giroX *= 1 - kr; }
+  raton.sx += (raton.x - raton.sx) * kr; raton.sy += (raton.y - raton.sy) * kr;
+  const flota = quieto ? 0 : Math.sin(ahora / 1100) * 7;
+  const movil = innerWidth <= 832;
+  const base = movil ? Math.max(.4, Math.min((innerHeight - 370) / 570, .78)) : Math.min(innerHeight * .84 / 620, 1.2);
+  const cx = innerWidth * (movil ? .5 : .73) + (movil ? 0 : p[4]), cy = innerHeight * (movil ? .3 : .52) + p[5] * base;
+  cel.style.transform = `translate3d(${cx}px, ${cy + flota}px, 0) scale(${base * p[3]}) rotateX(${p[0] - raton.sy * 7 + giroX}deg) rotateY(${p[1] + raton.sx * 9 + giro}deg) rotateZ(${p[2]}deg)`;
+  capas.forEach((c, n) => {
+    const [z, x, y, o] = p.slice(6 + n * 4, 10 + n * 4);
+    c.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+    c.style.opacity = o;
+    c.style.visibility = o < .01 ? 'hidden' : 'visible';
+  });
+  const z = p[22];
+  laminas.forEach((l, n) => l.style.transform = `translateZ(${z - 9 + n * 3}px)`);
+  dorso.style.transform = `translateZ(${z - 11}px) rotateY(180deg)`;
+  sombra.style.transform = `translate3d(20px, 70px, ${z - 60}px)`;
+  brillo.style.transform = `translateX(${(p[1] % 360) * 2.2 + raton.sx * 60}px)`;
+
+  escena.style.backgroundColor = `rgb(${mezclar(FONDOS[i], FONDOS[i + 1], t).map(Math.round)})`;
+  paneles.forEach((el, n) => {
+    const d = i + t - n, o = Math.max(0, 1 - Math.abs(d) * 2.4);
+    el.style.opacity = o;
+    el.style.visibility = o < .02 ? 'hidden' : 'visible';
+    el.style.translate = quieto ? '' : `0 ${-d * 90}px`;
+  });
+  const cerca = Math.round(i + t);
+  if (cerca !== actual) {
+    actual = cerca;
+    $('header').style.color = paneles[cerca].dataset.tono === 'oscuro' ? '#0d1117' : '#fff';
+    enlaces.forEach((a, n) => n + 2 === cerca ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }
+  if (!quieto) requestAnimationFrame(cuadro);
 }
 
 addEventListener('pointermove', e => {
-  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (e.pointerType !== 'touch') { raton.x = e.clientX / innerWidth * 2 - 1; raton.y = e.clientY / innerHeight * 2 - 1; }
+  if (arrastre) { giro = arrastre.giro + (e.clientX - arrastre.x) * .5; giroX = Math.max(-40, Math.min(40, arrastre.giroX - (e.clientY - arrastre.y) * .3)); }
 });
-addEventListener('pointerdown', e => { if (!quieto && !e.target.closest('.linea, button')) onda(e.clientX, e.clientY); });
-addEventListener('resize', () => { medir(); if (quieto) cuadro(performance.now()); });
+cel.addEventListener('pointerdown', e => { if (!quieto) arrastre = { x: e.clientX, y: e.clientY, giro, giroX }; });
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => arrastre = null));
+if (quieto) { addEventListener('scroll', () => cuadro()); addEventListener('resize', () => cuadro()); }
+cuadro(performance.now());
+if (location.hash && $(location.hash)) $(location.hash).scrollIntoView();
 
-let enCascada = false;
-boton.addEventListener('click', () => {
-  if (enCascada) return;
-  if (rotas() === 0) {
-    controles.forEach(romper); mostrarEstado(); sonar(0);
-    interferencia = quieto ? 0 : 1.6;
-  } else {
-    enCascada = true;
-    const pendientes = controles.filter(c => c.closest('section').classList.contains('rota'));
-    pendientes.forEach((c, i) => setTimeout(() => {
-      arreglar(c); mostrarEstado();
-      if (i === pendientes.length - 1) enCascada = false;
-      if (quieto) cuadro(performance.now());
-    }, quieto ? 0 : i * 260));
-  }
-  if (quieto) cuadro(performance.now());
-});
-
-controles.forEach(c => { romper(c); c.addEventListener('input', e => { alMover(e); if (quieto) cuadro(performance.now()); }); });
-mostrarEstado();
-medir();
-requestAnimationFrame(cuadro);
-
-// Autoprueba: abrir index.html#test y mirar la consola
-if (location.hash === '#test') {
-  controles.forEach((c, i) => {
-    console.assert(rotas() === controles.length - i, 'cantidad de errores', c.id);
-    c.value = c.dataset.bien;
-    c.dispatchEvent(new Event('input'));
-    c.value = c.dataset.mal;
-    c.dispatchEvent(new Event('input'));
-    console.assert(c.value === c.dataset.bien, 'debe quedar fija', c.id);
-  });
-  console.assert(rotas() === 0, 'deben quedar 0');
-  boton.click();
-  console.assert(rotas() === controles.length, 'romper todo');
+// Autoprueba: abrir index.html?test y mirar la consola
+if (location.search === '?test') {
+  const p = (alta, hoy, pagos) => periodosAdeudados(alta, hoy, new Set(pagos)).join();
+  console.assert(p(HOY, HOY, []) === '', 'el mes del alta no genera deuda');
+  console.assert(p(ALTA, HOY, [8, 9, 10, 11]) === '12', 'debe solo diciembre');
+  console.assert(p(ALTA, HOY, [8, 10, 11, 12]) === '9', 'un hueco en el medio cuenta');
+  console.assert(p({ mes: 11, anio: 2025 }, { mes: 1, anio: 2026 }, []) === '12,1', 'cruza el cambio de año');
+  console.assert(totalDe([10, 11]) === 44000, 'cada mes usa su precio');
+  console.assert(POSES.every(x => x.length === 23), 'poses completas');
   console.log('Autoprueba terminada');
 }
 </script>
