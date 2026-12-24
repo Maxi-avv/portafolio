@@ -78,13 +78,13 @@ const ESTELAS = [
   { n: 'MaxOrden', tipo: 'El jefe: mi proyecto principal', jefe: 'maxorden', u: 0, v: 13, c: AMARILLO, t: 'Sistema para gimnasios: cuotas, deudas y asistencia, con bot de WhatsApp. Python, Flask y PostgreSQL.', links: [['Abrir MaxOrden', 'https://maxorden.com.ar'], ver('maxorden', 'Verlo desarmado')] },
   { n: 'ScoutMe', tipo: 'Jefe menor: proyecto de 2025', jefe: 'scoutme', u: -17, v: 3, c: AZUL, t: 'Conecta jugadores con ojeadores: perfiles, videos, eventos y mensajes.', links: [ver('scoutme', 'Ver más')] },
   { n: 'Detector de imágenes falsas', tipo: 'Jefe menor: hecho en equipo', jefe: 'detector', u: 17, v: 3, c: 0xc59bff, t: 'Usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.', links: [] },
-  { n: 'Scraping', tipo: 'Pasantía', u: 7, v: 1, c: AZUL, t: 'Hice programas que juntan datos de páginas web de forma automática.', links: [] },
-  { n: 'KGram Stories', tipo: 'Universidad', u: -10, v: 14, c: AMARILLO, t: 'Aprende de un texto y adivina la palabra que sigue. Java.', links: [ver('kgram')] },
-  { n: 'Calculadora de racionales', tipo: 'Universidad', u: -8, v: 3, c: AMARILLO, t: 'Opera con fracciones usando una pila hecha a mano. Java.', links: [ver('racionales')] },
+  { n: 'Scraping', tipo: 'Pasantía', u: 7, v: -15, c: AZUL, t: 'Hice programas que juntan datos de páginas web de forma automática.', links: [] },
+  { n: 'KGram Stories', tipo: 'Universidad', u: -11, v: 14, c: AMARILLO, t: 'Aprende de un texto y adivina la palabra que sigue. Java.', links: [ver('kgram')] },
+  { n: 'Calculadora de racionales', tipo: 'Universidad', u: -7, v: -15, c: AMARILLO, t: 'Opera con fracciones usando una pila hecha a mano. Java.', links: [ver('racionales')] },
   { n: 'Tienda con carrito', tipo: 'ProA', u: 11, v: 14, c: VERDE, t: 'Stock, carrito y total, inspirada en Hollow Knight. Python y Tkinter.', links: [ver('tienda')] },
   { n: 'Registro del clima', tipo: 'ProA', u: 13, v: -9, c: VERDE, t: 'Con los datos del día dice qué clima hace y da consejos. Python.', links: [ver('clima')] },
   { n: 'Compatibilidad de nombres', tipo: 'ProA', u: -13, v: -9, c: VERDE, t: 'Cuenta letras de dos nombres hasta llegar a un porcentaje. Python.', links: [ver('nombres')] },
-  { n: 'El banco', tipo: 'Descansá un rato', banco: true, u: 0, v: -14, c: 0xcfe6ff, t: 'Acá se descansa. Si querés que armemos algo, escribime.', links: [['maxmes1119@gmail.com', 'mailto:maxmes1119@gmail.com'], ['GitHub', 'https://github.com/Maxi-avv']] },
+  { n: 'El banco', tipo: 'Descansá un rato', banco: true, u: 0, v: -14, c: 0xcfe6ff, t: 'Sentate un rato y te paso mi contacto.', tSentado: 'Si querés que armemos algo, escribime.', links: [['maxmes1119@gmail.com', 'mailto:maxmes1119@gmail.com'], ['GitHub', 'https://github.com/Maxi-avv']] },
 ];
 
 /* ---------- Mundo y movimiento (puro, se prueba con ?test) ---------- */
@@ -93,8 +93,8 @@ const OBSTACULOS = [];   // columnas del decorado, se cargan al armar el mapa
 // de coordenadas de pantalla (derecha, fondo) al plano del mundo, visto en diagonal
 const mundo = (u, v) => ({ x: u * Math.cos(GIRO) - v * Math.sin(GIRO), z: -u * Math.sin(GIRO) - v * Math.cos(GIRO) });
 ESTELAS.forEach(e => Object.assign(e, mundo(e.u, e.v), {
-  r: e.jefe === 'maxorden' ? 3 : e.jefe ? 2 : e.banco ? 1.3 : .9,
-  rango: e.jefe === 'maxorden' ? 7.5 : e.jefe ? 5.5 : 3,
+  r: e.jefe === 'maxorden' ? 3 : e.jefe ? 2.6 : e.banco ? 1.3 : .9,
+  rango: e.jefe === 'maxorden' ? 7.5 : e.jefe ? 6 : 3,
 }));
 const SALIDA = mundo(0, -7);
 function avanzar(p, dx, dz, dt) {
@@ -202,7 +202,7 @@ function cinta(puntos, ancho, mat, y) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = malla(g, mat, 0, 0, 0); m.castShadow = false; return m;
 }
-const plazaU = { u: 0, v: -7 }, pasos = [], caminos = [], losas = [];
+const plazaU = { u: 0, v: -7 }, PLAZA = 4.5, pasos = [], caminos = [], losas = [];
 const calzada = roca(0x4a6c98); calzada.side = THREE.DoubleSide;
 ESTELAS.forEach((e, n) => {
   const du = e.u - plazaU.u, dv = e.v - plazaU.v, d = Math.hypot(du, dv);
@@ -210,28 +210,34 @@ ESTELAS.forEach((e, n) => {
   const fin = 1 - (e.jefe ? e.rango - 1.1 : e.r + .5) / d, lado = Math.sign(e.u) || 0;
   const cu = plazaU.u + du * .5 + dv / d * d * .14 * lado, cv = plazaU.v + dv * .5 - du / d * d * .14 * lado;
   const en = t => { const k = 1 - t; return mundo(k * k * plazaU.u + 2 * k * t * cu + t * t * e.u, k * k * plazaU.v + 2 * k * t * cv + t * t * e.v); };
-  const puntos = Array.from({ length: 41 }, (_, i) => en(fin * i / 40));
+  // t donde la curva sale de la plaza
+  let ini = 0;
+  while (Math.hypot(en(ini).x - en(0).x, en(ini).z - en(0).z) < PLAZA - .15) ini += .005;
+  const puntos = Array.from({ length: 41 }, (_, i) => en(ini + (fin - ini) * i / 40));
   const grande = e.jefe === 'maxorden', ancho = grande ? 2 : e.jefe ? 1.5 : 1.15;
   cinta(puntos, ancho + .3, new THREE.MeshBasicMaterial({ color: new THREE.Color(e.c).multiplyScalar(.55), side: THREE.DoubleSide }), .012 + n * .001);
   cinta(puntos, ancho, calzada, .035 + n * .001);
-  puntos.forEach((q, i) => { pasos.push([q.x, q.z]); if (i > 3 && i % 3 === 0) losas.push([q.x, q.z, ancho]); });
-  caminos.push({ puntos, color: new THREE.Color(e.c) });
-  // faroles al costado
-  for (const [i, costado] of [[16, 1], [30, -1]]) {
+  puntos.forEach((q, i) => { pasos.push([q.x, q.z]); if (i % 3 === 1) losas.push([q.x, q.z, ancho]); });
+  caminos.push({ puntos, color: new THREE.Color(e.c), ancho, n: e.n });
+});
+// faroles al costado de cada camino, nunca encima de otro
+caminos.forEach(({ puntos, color, ancho }) => {
+  for (const [i, costado] of [[14, 1], [30, -1]]) {
     const q = puntos[i], sig = puntos[i + 1], l = Math.hypot(sig.x - q.x, sig.z - q.z);
     const x = q.x - (sig.z - q.z) / l * (ancho / 2 + .45) * costado, z = q.z + (sig.x - q.x) / l * (ancho / 2 + .45) * costado;
     if (ESTELAS.some(o => Math.hypot(x - o.x, z - o.z) < o.rango - .5)) continue;
+    if (caminos.some(c => c.puntos.some(o => Math.hypot(x - o.x, z - o.z) < c.ancho / 2 + .25))) continue;
     OBSTACULOS.push({ x, z, r: .16 });
     malla(new THREE.CylinderGeometry(.06, .09, 1.1, 6), roca(0x2c3f63), x, .55, z);
-    malla(new THREE.OctahedronGeometry(.17), luz(e.c), x, 1.25, z).scale.y = 1.3;
-    brillo(e.c, 1.5, escena, x, 1.25, z);
+    malla(new THREE.OctahedronGeometry(.17), luz(color), x, 1.25, z).scale.y = 1.3;
+    brillo(color, 1.5, escena, x, 1.25, z);
   }
 });
 campo(new THREE.CylinderGeometry(1, 1, .05, 6), roca(0x6b8fbc), losas.length, (o, i) => { const [x, z, ancho] = losas[i]; o.position.set(x + entre(-.15, .15), .06, z + entre(-.15, .15)); o.rotation.set(0, entre(0, 6), 0); o.scale.set(ancho * entre(.2, .3), 1, ancho * entre(.18, .26)); });
 // plaza de salida
 const centro = mundo(plazaU.u, plazaU.v);
-malla(new THREE.CylinderGeometry(2.3, 2.45, .1, 32), roca(0x46689a), centro.x, .05, centro.z).castShadow = false;
-for (const rad of [2.3, 1.4]) malla(new THREE.TorusGeometry(rad, .05, 6, 48), luz(0x9fd0ff), centro.x, .11, centro.z).rotation.x = Math.PI / 2;
+malla(new THREE.CylinderGeometry(PLAZA, PLAZA + .15, .1, 48), roca(0x46689a), centro.x, .05, centro.z).castShadow = false;
+for (const rad of [PLAZA, PLAZA * .55]) malla(new THREE.TorusGeometry(rad, .05, 6, 64), luz(0x9fd0ff), centro.x, .11, centro.z).rotation.x = Math.PI / 2;
 // lucecitas que viajan por cada camino
 const POR = 7, luces = new Float32Array(caminos.length * POR * 3), tintes = new Float32Array(caminos.length * POR * 3);
 caminos.forEach((c, n) => { for (let j = 0; j < POR; j++) c.color.toArray(tintes, (n * POR + j) * 3); });
@@ -255,8 +261,8 @@ function libres(n, radio, margen) {
   const salida = [];
   for (let intento = 0; salida.length < n && intento < 4000; intento++) {
     const a = entre(0, Math.PI * 2), d = Math.sqrt(azar()) * (RADIO - 1), x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (ESTELAS.some(e => Math.hypot(x - e.x, z - e.z) < (e.jefe ? e.rango - .2 : 2.6) + radio)) continue;
-    if (Math.hypot(x - SALIDA.x, z - SALIDA.z) < 4 || pasos.some(([px, pz]) => Math.hypot(x - px, z - pz) < margen)) continue;
+    if (ESTELAS.some(e => Math.hypot(x - e.x, z - e.z) < (e.jefe ? e.rango - .2 : e.banco ? 5.5 : 2.6) + radio)) continue;
+    if (Math.hypot(x - SALIDA.x, z - SALIDA.z) < PLAZA + radio || pasos.some(([px, pz]) => Math.hypot(x - px, z - pz) < margen)) continue;
     if (ocupados.some(([ox, oz, or]) => Math.hypot(x - ox, z - oz) < or + radio)) continue;
     ocupados.push([x, z, radio]); salida.push([x, z]);
   }
@@ -404,37 +410,139 @@ function coloso(g) {
     });
   });
 }
-// JEFE MENOR ScoutMe: un vigía con un catalejo que te sigue y una pelota que lo orbita
-function vigia(g) {
-  malla(cil, oscura, 0, 1.3, 0, g).scale.set(.8, 2.6, .8);
-  const cabeza = new THREE.Group(); cabeza.position.y = 3.3; g.add(cabeza);
-  malla(piedra, roca(0x3f6ea8), 0, 0, 0, cabeza).scale.set(1.15, 1, 1.15);
-  const tubo = malla(cil, roca(0xcfe0f5), 0, .1, 1.45, cabeza); tubo.scale.set(.34, 1.4, .34); tubo.rotation.x = Math.PI / 2;
-  malla(bola, luz(0x7cc4ff), 0, .1, 2.18, cabeza).scale.set(.3, .3, .1);
-  const pelota = malla(new THREE.IcosahedronGeometry(.45, 0), roca(0xf0f4ff), 0, 1, 0, g);
-  sinSombra(cabeza, pelota);
+// dibuja en un canvas y devuelve la textura
+function lamina(w, h, dibujar) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  dibujar(c.getContext('2d'), c);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const plano = (w, h, map, x, y, z, padre) => malla(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide }), x, y, z, padre);
+const blanco = roca(0xe8eefc);
+const palo = (a, b, grosor, mat, padre) => {
+  const d = b.clone().sub(a), m = malla(cil, mat, 0, 0, 0, padre);
+  m.position.copy(a).addScaledVector(d, .5); m.scale.set(grosor, d.length(), grosor);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m;
+};
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// JEFE MENOR ScoutMe: el ojeador en su canchita, con arco, torres de luz y la ficha del jugador
+function ojeador(g) {
+  const cancha = lamina(256, 256, c => {
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#1f8a5b' : '#24996a'; c.fillRect(0, i * 32, 256, 32); }
+    c.strokeStyle = '#eaf4ff'; c.lineWidth = 5; c.strokeRect(14, 14, 228, 228);
+    c.beginPath(); c.moveTo(14, 128); c.lineTo(242, 128); c.moveTo(166, 128); c.arc(128, 128, 38, 0, 7); c.stroke();
+  });
+  const piso = malla(new THREE.CircleGeometry(3, 40), new THREE.MeshStandardMaterial({ map: cancha, roughness: 1 }), 0, .14, 0, g); piso.rotation.x = -Math.PI / 2;
+  // arco con red
+  for (const x of [-2, 2]) { palo(V(x, 0, -2), V(x, 2.6, -2), .1, blanco, g); palo(V(x, 2.6, -2), V(x, 0, -3), .05, blanco, g); }
+  palo(V(-2, 2.6, -2), V(2, 2.6, -2), .1, blanco, g);
+  const red = lamina(256, 160, c => { c.strokeStyle = '#cfe6ffaa'; c.lineWidth = 2; for (let x = 0; x <= 256; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 160); c.stroke(); } for (let y = 0; y <= 160; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); } });
+  plano(4, 2.75, red, 0, 1.3, -2.5, g).rotation.x = .37;
+  // torres de luz
+  const focos = [];
+  for (const l of [-1, 1]) {
+    palo(V(l * 3, 0, -1.4), V(l * 3, 5, -1.4), .1, oscura, g);
+    malla(caja, oscura, l * 3, 5.2, -1.4, g).scale.set(1, .6, .25);
+    for (const dx of [-.28, .28]) for (const dy of [-.13, .13]) focos.push(malla(bola, luz(0x44546e), l * 3 + dx, 5.2 + dy, -1.24, g)), focos.at(-1).scale.setScalar(.11);
+    focos.push(brillo(0xdcecff, 2.6, g, l * 3, 5.2, -1.1));
+  }
+  // el ojeador: buzo azul, gorra y largavistas
+  const tipo = new THREE.Group(); tipo.position.set(0, .1, -.4); g.add(tipo);
+  const buzo = roca(0x2f7ddb), pantalon = roca(0x22345c), piel = roca(0xe7b48c);
+  for (const l of [-1, 1]) {
+    palo(V(l * .42, 0, 0), V(l * .36, 1.2, 0), .27, pantalon, tipo);
+    malla(bola, blanco, l * .42, .12, .15, tipo).scale.set(.32, .18, .48);
+  }
+  malla(new THREE.CylinderGeometry(.85, .6, 1.6, 10), buzo, 0, 2, 0, tipo);
+  malla(caja, blanco, 0, 2.05, .68, tipo).scale.set(.12, 1.3, .12);
+  const testa = new THREE.Group(); testa.position.set(0, 3.35, 0); tipo.add(testa);
+  malla(bola, piel, 0, 0, 0, testa).scale.setScalar(.6);
+  malla(new THREE.SphereGeometry(.64, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), buzo, 0, .14, 0, testa);
+  malla(caja, buzo, 0, .2, .66, testa).scale.set(.75, .08, .5);
+  for (const l of [-1, 1]) {
+    const lente = malla(new THREE.CylinderGeometry(.25, .19, .65, 14), pantalon, l * .26, -.02, .72, testa); lente.rotation.x = Math.PI / 2;
+    malla(new THREE.CircleGeometry(.2, 16), luz(0x9fdcff), l * .26, -.02, 1.06, testa);
+    palo(V(l * .75, 2.6, 0), V(l * 1.05, 2.3, .55), .19, buzo, tipo); palo(V(l * 1.05, 2.3, .55), V(l * .42, 3.2, .6), .16, buzo, tipo);
+    malla(bola, piel, l * .4, 3.24, .62, tipo).scale.setScalar(.2);
+  }
+  // pelota de gajos
+  const cuero = lamina(256, 128, c => { c.fillStyle = '#f4f7ff'; c.fillRect(0, 0, 256, 128); c.fillStyle = '#16213a'; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(i * 45 + (j % 2) * 22 + 12, j * 46 + 18, 11, 0, 7); c.fill(); } });
+  const pelota = malla(new THREE.SphereGeometry(.42, 20, 14), new THREE.MeshStandardMaterial({ map: cuero, roughness: .7 }), 1.5, .5, 1.2, g);
+  // la ficha del jugador que está mirando
+  const ficha = lamina(256, 320, c => {
+    c.fillStyle = '#f7faff'; c.beginPath(); c.roundRect(0, 0, 256, 320, 22); c.fill();
+    c.fillStyle = '#0d6efd'; c.beginPath(); c.roundRect(0, 0, 256, 74, [22, 22, 0, 0]); c.fill();
+    c.fillStyle = '#fff'; c.font = '800 40px Archivo, system-ui'; c.textAlign = 'center'; c.fillText('ScoutMe', 128, 52);
+    c.fillStyle = '#9fb4d8'; c.beginPath(); c.arc(128, 140, 36, 0, 7); c.fill(); c.beginPath(); c.arc(128, 250, 66, Math.PI, 0); c.fill();
+    c.fillStyle = '#f5b700'; c.font = '46px system-ui'; c.fillText('★★★★★', 128, 302);
+  });
+  const tarjeta = plano(1.5, 1.9, ficha, -2.2, 2.4, .6, g);
+  sinSombra(testa, pelota, tarjeta);
+  let sube = 0;
   vivos.push((t, p, despierto, e) => {
-    cabeza.rotation.y = despierto ? Math.atan2(p.x - e.x, p.z - e.z) : Math.sin(t * .6) * 1.2;
-    pelota.position.set(Math.cos(t * 1.4) * 2.3, 1 + Math.abs(Math.sin(t * 2.8)), Math.sin(t * 1.4) * 2.3);
-    pelota.rotation.x = t * 3;
+    sube += ((despierto ? 1 : 0) - sube) * .06;
+    const giro = despierto ? Math.atan2(p.x - e.x, p.z - e.z) - GIRO : Math.sin(t * .5);
+    testa.rotation.y = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(giro), Math.cos(giro))));
+    pelota.position.y = .55 + Math.abs(Math.sin(t * 3)) * (.2 + sube * 1.5);
+    pelota.rotation.set(t * 2, t, 0);
+    tarjeta.position.y = 1.6 + sube * 1.2 + Math.sin(t * 2) * .12;
+    tarjeta.rotation.y = Math.sin(t * .9) * .35;
+    focos.forEach(f => f.isSprite ? f.material.opacity = sube : f.material.color.setRGB(.06 + sube * .86, .09 + sube * .87, .16 + sube * .84));
   });
 }
-// JEFE MENOR detector: un ojo flotante con dos mitades, rodeado de "fotos" que escanea
-function ojo(g) {
-  const todo = new THREE.Group(); todo.position.y = 3; g.add(todo);
-  const media = (inicio, mat) => malla(new THREE.SphereGeometry(1.5, 20, 14, inicio, Math.PI), mat, 0, 0, 0, todo);
-  media(0, roca(0xe8ecf8)); media(Math.PI, roca(0x6a4fb0));
-  const iris = malla(bola, luz(0xc59bff), 0, 0, 1.42, todo); iris.scale.set(.6, .6, .18);
-  malla(bola, luz(0x120a24), 0, 0, 1.58, todo).scale.set(.27, .27, .12);
-  const fotos = [0x4fd8ff, 0xffd879, 0x3fd29a, 0xff8fb0].map(c => malla(caja, luz(c), 0, 0, 0, todo));
-  fotos.forEach(f => f.scale.set(.8, .6, .05));
-  const rayo = aro(2.2, 0xc59bff, g, 1);
-  sinSombra(todo);
-  vivos.push((t, p, despierto, e) => {
-    todo.position.y = 3 + Math.sin(t * 1.7) * .25;
-    todo.rotation.y = despierto ? Math.atan2(p.x - e.x, p.z - e.z) : Math.sin(t * .5) * .8 + GIRO;
-    fotos.forEach((f, i) => { const a = t * .9 + i * Math.PI / 2; f.position.set(Math.cos(a) * 2.4, Math.sin(a * 2) * .5, Math.sin(a) * 2.4); f.rotation.y = -a; });
-    rayo.position.y = despierto ? 1 + (Math.sin(t * 3) + 1) * 1.8 : .1;
+// JEFE MENOR detector: una foto gigante partida en real y falsa, con un escáner y una lupa que la revisa
+function escaner(g) {
+  const paisaje = c => {
+    const cielo = c.createLinearGradient(0, 0, 0, 320); cielo.addColorStop(0, '#3f8fe0'); cielo.addColorStop(1, '#ffd9a0');
+    c.fillStyle = cielo; c.fillRect(0, 0, 512, 320);
+    c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(130, 90, 36, 0, 7); c.fill();
+    for (const [color, pts] of [['#4b6a9b', [0, 250, 140, 110, 290, 250]], ['#35517d', [170, 270, 350, 90, 512, 270]]]) { c.fillStyle = color; c.beginPath(); c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]); c.lineTo(pts[4], pts[5]); c.fill(); }
+    c.fillStyle = '#2f7d55'; c.fillRect(0, 245, 512, 75);
+  };
+  const foto = lamina(512, 320, (c, lienzo) => {
+    paisaje(c);
+    // la mitad derecha: pixelada, corrida y con colores que no existen
+    const chico = document.createElement('canvas'); chico.width = 32; chico.height = 20;
+    chico.getContext('2d').drawImage(lienzo, 0, 0, 32, 20);
+    c.imageSmoothingEnabled = false; c.drawImage(chico, 16, 0, 16, 20, 256, 0, 256, 320);
+    c.fillStyle = '#c04dff55'; c.fillRect(256, 0, 256, 320);
+    for (const [y, dx] of [[60, 30], [150, -22], [228, 40]]) c.drawImage(lienzo, 256, y, 256, 18, 256 + dx, y, 256, 18);
+    c.fillStyle = '#eaf4ff'; c.fillRect(253, 0, 6, 320);
+  });
+  const marco = roca(0x5b46a0);
+  const cuadro = new THREE.Group(); cuadro.position.set(0, .1, -.6); g.add(cuadro);
+  // pedestal y marco
+  malla(caja, oscura, 0, .25, 0, cuadro).scale.set(5.6, .5, 1.6);
+  for (const x of [-1.9, 1.9]) malla(caja, marco, x, .85, 0, cuadro).scale.set(.45, .8, .45);
+  plano(4.8, 3, foto, 0, 2.75, .13, cuadro);
+  for (const y of [1.15, 4.35]) malla(caja, marco, 0, y, 0, cuadro).scale.set(5.3, .26, .4);
+  for (const x of [-2.52, 2.52]) malla(caja, marco, x, 2.75, 0, cuadro).scale.set(.26, 3.45, .4);
+  for (const x of [-2.52, 2.52]) for (const y of [1.15, 4.35]) malla(new THREE.OctahedronGeometry(.3), luz(0xc59bff), x, y, .25, cuadro);
+  // línea de escaneo
+  const linea = malla(caja, luz(0xd9c2ff), 0, 2.75, .2, cuadro); linea.scale.set(.07, 3, .05);
+  const halito = brillo(0xc59bff, 1.6, cuadro, 0, 2.75, .35); halito.scale.set(.9, 4, 1);
+  // lupa
+  const lupa = new THREE.Group(); cuadro.add(lupa);
+  malla(new THREE.TorusGeometry(.7, .11, 10, 36), roca(0xf5c542), 0, 0, 0, lupa);
+  malla(new THREE.CircleGeometry(.64, 30), new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: .22, depthWrite: false }), 0, 0, 0, lupa);
+  palo(V(.48, -.48, 0), V(1.15, -1.15, 0), .13, roca(0x8a5a2b), lupa);
+  // veredicto: según dónde está el escáner
+  const sello = (texto, color) => lamina(256, 96, c => {
+    c.fillStyle = '#0b1020ee'; c.beginPath(); c.roundRect(4, 4, 248, 88, 18); c.fill();
+    c.strokeStyle = color; c.lineWidth = 7; c.stroke();
+    c.fillStyle = color; c.font = '800 54px Archivo, system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texto, 128, 52);
+  });
+  const real = sello('REAL', '#4ee6a0'), falsa = sello('FALSA', '#ff6b6b');
+  const cartelito = plano(2, .75, real, 0, 5.1, .2, cuadro);
+  sinSombra(linea, lupa, cartelito);
+  let sube = 0;
+  vivos.push((t, p, despierto) => {
+    sube += ((despierto ? 1 : 0) - sube) * .06;
+    const x = Math.sin(t * (despierto ? 1.3 : .5)) * 2.25;
+    linea.position.x = halito.position.x = x;
+    lupa.position.set(x + .15, 2.5 + Math.sin(t * 2.1) * .5, .65);
+    cartelito.material.map = x < 0 ? real : falsa;
+    cartelito.material.opacity = sube; cartelito.scale.setScalar(.6 + sube * .4);
   });
 }
 function banco(g) {
@@ -443,13 +551,13 @@ function banco(g) {
   malla(caja, hierro, 0, 1.25, -.38, b).scale.set(2.6, .14, .1);
   for (const x of [-1.15, 1.15]) { malla(caja, hierro, x, .3, 0, b).scale.set(.12, .6, .7); malla(caja, hierro, x, .95, -.38, b).scale.set(.12, .7, .12); }
 }
-const JEFES = { maxorden: [coloso, 8.9], scoutme: [vigia, 5.8], detector: [ojo, 6] };
+const JEFES = { maxorden: [coloso, 8.9], scoutme: [ojeador, 6.6], detector: [escaner, 6.4] };
 const cristales = ESTELAS.map(e => {
   const g = new THREE.Group(); g.position.set(e.x, 0, e.z); escena.add(g);
   let alto = 3;
   if (e.jefe) {
     const [armar, h] = JEFES[e.jefe]; alto = h;
-    const figura = new THREE.Group(); figura.rotation.y = e.jefe === 'maxorden' ? GIRO : 0; g.add(figura); armar(figura);
+    const figura = new THREE.Group(); figura.rotation.y = GIRO; g.add(figura); armar(figura);
     disco(e.rango - 1, 0x162947, .0, e.x, e.z);
     aro(e.rango - 1, e.c, g); if (e.jefe === 'maxorden') aro(e.rango - .4, e.c, g);
     const n = e.jefe === 'maxorden' ? 8 : 5;   // antorchas alrededor de la arena
@@ -467,61 +575,73 @@ const cristales = ESTELAS.map(e => {
   }
   const k = e.jefe ? null : malla(new THREE.OctahedronGeometry(.28), luz(e.c), 0, 2.7, 0, g);
   if (k) { k.scale.y = 1.6; brillo(e.c, 2.2, k); }
-  const n = cartel(e.n); n.position.set(0, e.jefe ? alto : 3.6, 0); n.scale.multiplyScalar(e.jefe === 'maxorden' ? 1.6 : e.jefe ? 1.15 : .8); n.material.depthTest = false; g.add(n);
+  const n = cartel(e.n); n.position.set(0, e.jefe ? alto : 3.6, 0); n.scale.multiplyScalar(e.jefe === 'maxorden' ? 1.6 : e.jefe ? 1.15 : .8); n.material.depthTest = false; g.add(n); e.rotulo = n;
   return k;
 });
 const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 
-// el personaje: Chispa, una luciérnaga propia con bufanda
+// el personaje: Bit, un robot explorador (mira hacia +x)
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
-cuerpo.scale.setScalar(1.35);
-const oscuro = roca(0x2b3f6e), crema = roca(0xf3e9d2), tela = roca(0xd9363e), negro = luz(0x0b1020);
-const parte = (geo, mat, x, y, z, sx, sy = sx, sz = sx, padre = cuerpo) => { const m = malla(geo, mat, x, y, z, padre); m.scale.set(sx, sy, sz); return m; };
-const esfera = new THREE.SphereGeometry(1, 22, 16);
-// cola que alumbra, con dos anillos
-const cola = new THREE.Group(); cola.position.set(-.24, .42, 0); cola.rotation.z = .3; cuerpo.add(cola);
-parte(esfera, luz(0xffd24a), -.1, 0, 0, .34, .27, .27, cola);
-for (const [x, rad] of [[-.08, .272], [-.25, .236]]) parte(new THREE.TorusGeometry(1, .09, 6, 28), oscuro, x, 0, 0, rad, rad, .4, cola).rotation.y = Math.PI / 2;
-parte(esfera, oscuro, .08, .55, 0, .2, .23, .2);                           // torso
-for (const z of [-.1, .1]) parte(esfera, oscuro, .12, .27, z, .07, .11, .07);  // patitas
-for (const z of [-.23, .23]) parte(esfera, oscuro, .16, .5, z, .06, .13, .06).rotation.x = -z * 2.2;  // bracitos
-// cabeza grande con cara clara y ojos que parpadean
-const testa = new THREE.Group(); testa.position.set(.14, .98, 0); cuerpo.add(testa);
-parte(esfera, oscuro, 0, 0, 0, .37, .35, .38, testa);
-parte(esfera, crema, .12, -.035, 0, .29, .28, .32, testa);
-const ojos = [-.13, .13].map(z => {
-  const o = new THREE.Group(); o.position.set(.385, .0, z); testa.add(o);
-  parte(esfera, negro, 0, 0, 0, .045, .11, .078, o);
-  parte(esfera, luz(0xffffff), .04, .04, -.018, .014, .03, .024, o);
-  return o;
-});
-for (const z of [-.21, .21]) parte(esfera, luz(0xff9d8a), .34, -.11, z, .02, .035, .055, testa);  // cachetes
-const antenas = [-1, 1].map(l => {
-  const a = new THREE.Group(); a.position.set(.04, .3, l * .13); testa.add(a);
-  const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(0, .34, l * .06), new THREE.Vector3(.2, .42, l * .2));
-  malla(new THREE.TubeGeometry(curva, 12, .022, 6), oscuro, 0, 0, 0, a);
-  parte(esfera, luz(0xffd879), .2, .42, l * .2, .065, .065, .065, a); brillo(0xffd879, .55, a, .2, .42, l * .2);
+cuerpo.scale.setScalar(1.3);
+const chapa = roca(0xeef2fb), coral = roca(0xff6b4a), grafito = roca(0x27324f);
+// caja de cantos redondeados: ancho (z), alto (y), fondo (x)
+function redondo(ancho, alto, fondo, rad) {
+  const x = ancho / 2 - rad, y = alto / 2 - rad, f = new THREE.Shape();
+  f.absarc(x, y, rad, 0, Math.PI / 2); f.absarc(-x, y, rad, Math.PI / 2, Math.PI); f.absarc(-x, -y, rad, Math.PI, Math.PI * 1.5); f.absarc(x, -y, rad, Math.PI * 1.5, Math.PI * 2);
+  const b = Math.min(rad, fondo / 2) * .6;
+  const geo = new THREE.ExtrudeGeometry(f, { depth: fondo - b * 2, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 8 });
+  geo.center(); geo.rotateY(Math.PI / 2); return geo;
+}
+const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
+const articulacion = (x, y, z) => { const a = new THREE.Group(); a.position.set(x, y, z); cuerpo.add(a); return a; };
+const piernas = [-1, 1].map(l => {
+  const a = articulacion(0, .42, l * .16);
+  pieza(new THREE.CapsuleGeometry(.085, .18, 4, 10), grafito, 0, -.17, 0, a);
+  pieza(redondo(.22, .15, .32, .06), coral, .06, -.34, 0, a);
   return a;
 });
-// bufanda: el nudo y una cola de tramos que flamea
-parte(new THREE.TorusGeometry(1, .34, 8, 24), tela, .1, .71, 0, .17, .17, .2).rotation.x = Math.PI / 2;
-const bufanda = Array.from({ length: 5 }, (_, i) => parte(caja, tela, -.08 - i * .13, .7, .08, .15, .05, .17 - i * .018));
-// alas con forma de hoja, dos por lado
-const forma = new THREE.Shape(); forma.moveTo(0, 0); forma.bezierCurveTo(.1, .22, .55, .34, .66, .12); forma.bezierCurveTo(.72, -.08, .25, -.14, 0, 0);
-const hoja = new THREE.ShapeGeometry(forma, 16), tul = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide });
-const alas = [-1, 1].flatMap(l => [[.95, .02], [.65, -.3]].map(([tam, caida]) => {
-  const raiz = new THREE.Group(); raiz.position.set(-.04, .66, l * .12); cuerpo.add(raiz);
-  const ala = malla(hoja, tul, 0, 0, 0, raiz); ala.scale.setScalar(tam);
-  ala.rotation.set(l * Math.PI / 2, 0, 0); ala.rotation.order = 'YXZ'; ala.rotation.y = Math.PI - l * (.75 + caida);
-  return { raiz, l, caida };
-}));
+pieza(redondo(.62, .55, .44, .18), chapa, 0, .7, 0);
+pieza(new THREE.CircleGeometry(.09, 20), luz(0xffd24a), .228, .72, 0).rotation.y = Math.PI / 2;   // lucecita del pecho
+const brazos = [-1, 1].map(l => {
+  const a = articulacion(0, .88, l * .38);
+  pieza(new THREE.CapsuleGeometry(.07, .24, 4, 10), grafito, 0, -.18, 0, a);
+  pieza(new THREE.SphereGeometry(.11, 14, 10), coral, 0, -.39, 0, a);
+  return a;
+});
+// mochila
+pieza(redondo(.46, .44, .22, .09), coral, -.31, .72, 0);
+pieza(redondo(.3, .14, .08, .05), grafito, -.44, .66, 0);
+// cabeza con pantalla y auriculares
+const testa = articulacion(.02, 1.3, 0);
+pieza(redondo(.84, .64, .62, .2), chapa, 0, 0, 0, testa);
+pieza(redondo(.68, .46, .08, .14), grafito, .3, -.01, 0, testa);
+const cara = modo => lamina(256, 160, c => {
+  c.fillStyle = '#0a1226'; c.beginPath(); c.roundRect(0, 0, 256, 160, 46); c.fill();
+  c.strokeStyle = c.fillStyle = '#6ff3ff'; c.lineWidth = 13; c.lineCap = 'round'; c.shadowColor = '#6ff3ff'; c.shadowBlur = 14;
+  for (const x of [78, 178]) {
+    if (modo === 'abiertos') { c.beginPath(); c.roundRect(x - 17, 36, 34, 56, 17); c.fill(); }
+    else { c.beginPath(); c.moveTo(x - 22, 70); c.quadraticCurveTo(x, modo === 'feliz' ? 36 : 70, x + 22, 70); c.stroke(); }
+  }
+  c.beginPath(); c.moveTo(104, 112); c.quadraticCurveTo(128, modo === 'feliz' ? 148 : 126, 152, 112); c.stroke();
+});
+const caras = { abiertos: cara('abiertos'), cerrados: cara('cerrados'), feliz: cara('feliz') };
+const pantalla = pieza(new THREE.PlaneGeometry(.62, .39), new THREE.MeshBasicMaterial({ map: caras.abiertos, transparent: true, fog: false }), .346, -.01, 0, testa);
+pantalla.rotation.y = Math.PI / 2;
+pieza(new THREE.TorusGeometry(.47, .045, 8, 30, Math.PI), grafito, -.03, .02, 0, testa).rotation.y = Math.PI / 2;
+for (const l of [-1, 1]) {
+  pieza(new THREE.CylinderGeometry(.17, .17, .13, 20), coral, -.03, 0, l * .47, testa).rotation.x = Math.PI / 2;
+  pieza(new THREE.CylinderGeometry(.08, .08, .15, 16), luz(0x6ff3ff), -.03, 0, l * .475, testa).rotation.x = Math.PI / 2;
+}
+const antena = new THREE.Group(); antena.position.set(-.16, .3, .18); testa.add(antena);
+pieza(new THREE.CylinderGeometry(.018, .018, .3, 6), grafito, 0, .16, 0, antena);
+pieza(new THREE.SphereGeometry(.065, 12, 8), luz(0xffd24a), 0, .34, 0, antena); brillo(0xffd24a, .6, antena, 0, .34, 0);
 const sombra = malla(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: 0x02060e, transparent: true, opacity: .45, depthWrite: false }), 0, .13, 0, bicho); sombra.rotation.x = -Math.PI / 2;
-brillo(0xffd879, 2.4, bicho, -.25, .8, .1);
-const lampara = new THREE.PointLight(0xffd879, 14, 9); lampara.position.set(0, 1.1, .8); bicho.add(lampara);
-// estela de chispitas
-const rastro = new Float32Array(28 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
+brillo(0xffd879, 1.6, bicho, 0, .9, 0).material.opacity = .5;
+const lampara = new THREE.PointLight(0xffe3b0, 14, 9); lampara.position.set(0, 1.6, .8); bicho.add(lampara);
+// polvito de pasos
+const rastro = new Float32Array(20 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
 geoRastro.setAttribute('position', new THREE.BufferAttribute(rastro, 3));
-const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .5, map: halo, color: 0xffd879, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .35, map: halo, color: 0x9fd0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
 chispas.frustumCulled = false; escena.add(chispas);
 
 sinSombra(bicho);
@@ -577,13 +697,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) audio
 botonMusica();
 
 /* ---------- Juego ---------- */
+const BANCO = ESTELAS.findIndex(e => e.banco);
+let sentado = false;
 let p = { ...SALIDA }, cerca = -1, jugando = false, rumbo = -Math.PI / 4, antes = 0, destino = null;
 const vistas = new Set(), teclas = new Set();
 
 const rombos = ESTELAS.map((e, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.title = e.n; b.setAttribute('aria-label', 'Ir a ' + e.n);
   if (e.jefe) b.className = 'grande';
-  b.onclick = () => { empezar(); p = frente(e); destino = null; teclas.clear(); b.blur(); };
+  b.onclick = () => { empezar(); sentado = false; cerca = -1; p = frente(e); destino = null; teclas.clear(); b.blur(); };
   $('#mapa').append(b); return b;
 });
 const TOTAL = ESTELAS.filter(e => !e.banco).length;
@@ -598,12 +720,17 @@ function placa(i) {
   if (i < 0) return;
   const e = ESTELAS[i], crear = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
   const fila = crear('div', ''); fila.className = 'fila';
-  for (const [t, href] of e.links) {
+  if (e.banco) {
+    const b = crear('button', sentado ? 'Levantarme' : 'Sentarme (E)'); b.type = 'button';
+    b.onclick = () => sentar(!sentado);
+    fila.append(b);
+  }
+  for (const [t, href] of e.banco && !sentado ? [] : e.links) {
     const a = crear('a', t); a.className = 'btn'; a.href = href;
     if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
     fila.append(a);
   }
-  el.replaceChildren(crear('small', e.tipo), crear('h2', e.n), crear('p', e.t), fila);
+  el.replaceChildren(crear('small', e.tipo), crear('h2', e.n), crear('p', sentado ? e.tSentado : e.t), fila);
   // presentación de jefe, solo la primera vez
   if (e.jefe && !vistas.has(i)) {
     cartelJefe.querySelector('b').textContent = e.n;
@@ -611,6 +738,11 @@ function placa(i) {
     void cartelJefe.offsetWidth; cartelJefe.hidden = false;
   }
   vistas.add(i); rombos[i].classList.add('visto'); contar();
+}
+function sentar(si) {
+  sentado = si; teclas.clear(); destino = null;
+  placa(BANCO);
+  $('#placa .fila > *').focus({ preventScroll: true });
 }
 $('#jefe').addEventListener('animationend', () => $('#jefe').hidden = true);
 
@@ -620,6 +752,7 @@ $('#entrar').onclick = () => { empezar(); $('#entrar').blur(); };
 
 const TECLAS = { ArrowLeft: 'izq', KeyA: 'izq', ArrowRight: 'der', KeyD: 'der', ArrowUp: 'arr', KeyW: 'arr', ArrowDown: 'aba', KeyS: 'aba' };
 addEventListener('keydown', e => { const k = TECLAS[e.code]; if (k && jugando) { e.preventDefault(); teclas.add(k); destino = null; } });
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && jugando && cerca === BANCO) sentar(!sentado); });
 addEventListener('keyup', e => teclas.delete(TECLAS[e.code]));
 addEventListener('blur', () => { teclas.clear(); destino = null; });
 
@@ -648,25 +781,31 @@ function paso(ms) {
     dx = destino.x - p.x; dz = destino.z - p.z;
     if (Math.hypot(dx, dz) < .2) { dx = dz = 0; destino = null; }
   }
-  const anda = jugando && (dx || dz);
+  // moverse levanta al personaje del banco
+  if (sentado && (dx || dz)) { sentado = false; placa(cerca); }
+  const anda = jugando && !sentado && (dx || dz);
   if (anda) { p = avanzar(p, dx, dz, dt); rumbo = Math.atan2(-dz, dx); }
 
   const i = cercana(p);
   if (jugando && i !== cerca) placa(cerca = i);
 
-  bicho.position.set(p.x, 0, p.z);
+  const vuelo = quieto ? 0 : t, asiento = ESTELAS[BANCO];
+  // sentado se dibuja en el banco, pero p queda donde estaba: levantarse no lo encaja en nada
+  if (sentado) { bicho.position.set(asiento.x + Math.sin(GIRO) * .12, 0, asiento.z + Math.cos(GIRO) * .12); rumbo = -Math.PI / 4; }
+  else bicho.position.set(p.x, 0, p.z);
+  sombra.visible = !sentado;
+  asiento.rotulo.visible = cristales[BANCO].visible = !sentado;   // que no tapen al que está sentado
   cuerpo.rotation.y += Math.atan2(Math.sin(rumbo - cuerpo.rotation.y), Math.cos(rumbo - cuerpo.rotation.y)) * .2;
-  const vuelo = quieto ? 0 : t;
-  cuerpo.position.y = .18 + Math.sin(vuelo * (anda ? 9 : 2.4)) * (anda ? .07 : .05);
-  cuerpo.rotation.z += ((anda ? -.2 : 0) - cuerpo.rotation.z) * .15;   // se inclina al avanzar
-  alas.forEach(({ raiz, l, caida }) => raiz.rotation.x = l * (quieto ? 0 : Math.sin(t * (anda ? 42 : 17) + caida * 6) * (anda ? .6 : .3)) - l * .35);
-  bufanda.forEach((b, i) => { b.position.y = .7 - i * (anda ? .012 : .05) + Math.sin(vuelo * (anda ? 14 : 3) - i) * .016 * i; b.position.z = .08 + Math.sin(vuelo * (anda ? 10 : 2) - i * .8) * .02 * i; });
-  antenas.forEach((a, n) => a.rotation.z = Math.sin(vuelo * (anda ? 11 : 2) + n) * .09 + (anda ? .18 : 0));
-  testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .07;
-  ojos.forEach(o => o.scale.y = !quieto && t % 3.7 < .12 ? .1 : 1);
+  const paseo = anda && !quieto ? Math.sin(t * 12) : 0;
+  cuerpo.position.y = sentado ? .32 : Math.abs(paseo) * .08 + (anda ? 0 : Math.sin(vuelo * 2.4) * .015);
+  piernas.forEach((a, n) => a.rotation.z = sentado ? Math.PI / 2 + Math.sin(vuelo * 3 + n * 2) * .14 : paseo * (n ? -.75 : .75));
+  brazos.forEach((a, n) => { a.rotation.z = sentado ? .5 : paseo * (n ? .8 : -.8); a.rotation.x = (n ? -1 : 1) * (sentado ? .3 : .12); });
+  testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .08;
+  antena.rotation.z = Math.sin(vuelo * (anda ? 12 : 2)) * .14;
+  pantalla.material.map = sentado ? caras.feliz : !quieto && t % 3.7 < .13 ? caras.cerrados : caras.abiertos;
   if (!quieto) {
     rastro.copyWithin(3, 0, -3);
-    rastro.set(anda ? [p.x - Math.cos(rumbo) * .5 + Math.sin(t * 31) * .12, .55 + Math.sin(t * 23) * .12, p.z + Math.sin(rumbo) * .5 + Math.cos(t * 27) * .12] : [0, -9, 0], 0);
+    rastro.set(anda ? [p.x - Math.cos(rumbo) * .4 + Math.sin(t * 31) * .15, .18, p.z + Math.sin(rumbo) * .4 + Math.cos(t * 27) * .15] : [0, -9, 0], 0);
     geoRastro.attributes.position.needsUpdate = true;
     correr(t);
   }
@@ -679,20 +818,20 @@ function paso(ms) {
 
   // cámara desde arriba en diagonal; frente a un jefe se aleja
   const angosta = camara.aspect < .8 ? 2 : camara.aspect < 1.2 ? 1.2 : 1;
-  const lejos = angosta * (f?.jefe ? 1.3 : 1);
-  const meta = f?.jefe ? { x: (p.x + f.x) / 2, z: (p.z + f.z) / 2 } : p;
+  const lejos = angosta * (sentado ? .55 : f?.jefe ? 1.3 : 1);
+  const meta = sentado ? ESTELAS[BANCO] : f?.jefe ? { x: (p.x + f.x) / 2, z: (p.z + f.z) / 2 } : p;
   foco.x += (meta.x - foco.x) * Math.min(1, dt * 3); foco.z += (meta.z - foco.z) * Math.min(1, dt * 3);
   foco.y += (lejos - foco.y) * Math.min(1, dt * 2);
   const k = foco.y || 1, atras = mundo(0, -12 * k);
   camara.position.set(foco.x + atras.x, 13 * k, foco.z + atras.z);
-  camara.lookAt(foco.x, camara.aspect < .8 ? -3 : f?.jefe ? (f.jefe === "maxorden" ? 3 : 2.1) : .5, foco.z);
+  camara.lookAt(foco.x, sentado ? -.6 : camara.aspect < .8 ? -3 : f?.jefe ? (f.jefe === "maxorden" ? 3 : 2.1) : .5, foco.z);
   escena.fog.near = 22 * k; escena.fog.far = 58 * k;
   renderer.render(escena, camara);
 }
 foco.y = 1;
 renderer.setAnimationLoop(paso);
 
-window.juego = { audio: () => ({ estado: audio?.state, compas, suena }), medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, ir: i => { empezar(); p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
+window.juego = { audio: () => ({ estado: audio?.state, compas, suena }), medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, sentar, ir: i => { empezar(); sentado = false; cerca = -1; p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
 
 // Autoprueba: abrir juego.html?test y mirar la consola
 if (location.search === '?test') {
@@ -701,6 +840,13 @@ if (location.search === '?test') {
   const m = ESTELAS[0];
   console.assert(Math.hypot(avanzar(m, 0, 0, .1).x - m.x, avanzar(m, 0, 0, .1).z - m.z) >= m.r, 'no atraviesa al jefe');
   ESTELAS.forEach((e, i) => console.assert(cercana(frente(e)) === i && Math.hypot(e.x, e.z) < RADIO, 'se llega a ' + e.n));
+  caminos.forEach((a, i) => caminos.slice(i + 1).forEach(b => console.assert(
+    a.puntos.every(p => b.puntos.every(q => Math.hypot(p.x - q.x, p.z - q.z) >= (a.ancho + b.ancho + .6) / 2)), 'caminos encimados: ' + a.n + ' y ' + b.n)));
+  caminos.forEach(c => ESTELAS.forEach(e => e.n === c.n || console.assert(c.puntos.every(q => Math.hypot(q.x - e.x, q.z - e.z) > e.r + c.ancho / 2), 'el camino a ' + c.n + ' pisa ' + e.n)));
+  const correo = () => !!$('#placa a[href^="mailto:"]');
+  placa(BANCO); console.assert(!correo(), 'sin contacto de pie');
+  sentar(true); console.assert(correo(), 'contacto al sentarse');
+  sentar(false); console.assert(!correo(), 'se oculta al levantarse'); placa(-1);
   console.log('Autoprueba terminada');
 }
 </script>
