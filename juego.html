@@ -584,7 +584,7 @@ const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
 cuerpo.scale.setScalar(1.3);
 const suave = color => new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: new THREE.Color(color).multiplyScalar(.18) });
-const piel = suave(0xb27a52), pelo = suave(0x2a1a14), campera = suave(0xd6343c), jean = suave(0x20222c), suela = suave(0xf2f5ff), oscuro = suave(0x1c2238);
+const piel = suave(0xb27a52), pelo = suave(0x2a1a14), campera = suave(0x17181f), jean = suave(0x3b5f96), suela = suave(0xf2f5ff), oscuro = suave(0x1c2238);
 const negro = luz(0x141022);
 const pieza = (geo, mat, x, y, z, padre = cuerpo) => malla(geo, mat, x, y, z, padre);
 const esfera = new THREE.SphereGeometry(1, 24, 18);
@@ -602,7 +602,7 @@ const piernas = [-1, 1].map(l => {
 pieza(capsula(.25, .22), campera, 0, .68, 0);
 elipse(suela, .17, .68, 0, .1, .3, .11);
 pieza(new THREE.TorusGeometry(.17, .045, 8, 24), oscuro, .02, .97, 0).rotation.x = Math.PI / 2;
-for (const l of [-1, 1]) pieza(capsula(.016, .36), oscuro, .262, .66, l * .1);   // bordes del cierre
+for (const l of [-1, 1]) pieza(capsula(.016, .36), suave(0x8d99b5), .262, .66, l * .1);   // bordes del cierre
 pieza(new THREE.TorusGeometry(.232, .045, 8, 28), oscuro, 0, .46, 0).rotation.x = Math.PI / 2;
 const brazos = [-1, 1].map(l => {
   const a = articulacion(0, .86, l * .29);
