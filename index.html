@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maximo Alvarado, programador</title>
-<meta name="description" content="Desarmá una de mis aplicaciones para ver cómo funciona por dentro.">
+<meta name="description" content="Programador de Río Cuarto. Desarmá MaxOrden, mi sistema para gimnasios, y mirá mis otros trabajos.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Azul y blanco: el logo de GymManager. Ámbar: el color principal de su interfaz. */
-:root { --azul: #0a48f0; --tinta: #0d1117; --ambar: #f59e0b; }
+/* Los colores de la marca MaxOrden: azul noche y los discos de una barra */
+:root { --noche: #0f1b33; --tinta: #121826; --amarillo: #f5b700; --verde: #11865a; --rojo: #d0262e; --hueso: #f3f4f1; --metal: #aeb8cc; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 1.125rem/1.5 Archivo, system-ui, sans-serif; color: #fff; background: var(--azul); }
+body { margin: 0; font: 1.125rem/1.5 Archivo, system-ui, sans-serif; color: #fff; background: var(--noche); }
 h1, h2, p { margin: 0; }
 h1, h2 { font-stretch: 125%; font-weight: 700; letter-spacing: -.035em; line-height: .98; text-wrap: balance; }
 h1 { font-size: clamp(2.7rem, 6.4vw, 7rem); }
@@ -22,6 +22,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .06
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem clamp(1.25rem, 5vw, 5rem); font-weight: 600; }
+header.solido { background: var(--noche); color: #fff !important; }
 header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 nav { display: flex; gap: clamp(1rem, 2vw, 2rem); }
 nav a { border-bottom: 2px solid transparent; }
@@ -43,7 +44,7 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 .boton:active { transform: scale(.96); }
 .boton:disabled { cursor: default; opacity: .75; }
 .meses { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
-.meses button { min-height: 58px; padding: .3rem .7rem; font: 500 .95rem/1.3 "DM Mono", ui-monospace, monospace; text-align: left; color: #fff; background: none; border: 2px solid var(--ambar); border-radius: 8px; cursor: pointer; }
+.meses button { min-height: 58px; padding: .3rem .7rem; font: 500 .95rem/1.3 "DM Mono", ui-monospace, monospace; text-align: left; color: #fff; background: none; border: 2px solid var(--amarillo); border-radius: 8px; cursor: pointer; }
 .meses button[aria-pressed="true"] { color: var(--tinta); background: #fff; border-color: #fff; }
 .meses span { display: block; }
 .deuda { font-size: clamp(1.35rem, 2.1vw, 2.1rem) !important; font-weight: 700; font-stretch: 110%; line-height: 1.15; min-height: 1.15em; font-variant-numeric: tabular-nums; }
@@ -60,25 +61,33 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 .sombra { position: absolute; inset: -18%; background: radial-gradient(closest-side, #0009, #0005 45%, #0000); opacity: .75; }
 
 .capa { overflow: hidden; border: 1px solid #ffffff59; font: 12px/1.4 Archivo, system-ui, sans-serif; box-shadow: inset 0 0 0 1px #00000030; }
-.capa.pulso::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 5px solid var(--ambar); animation: pulso 1s ease-out both; }
+.capa.pulso::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 5px solid var(--amarillo); animation: pulso 1s ease-out both; }
 @keyframes pulso { from { opacity: 1; } to { opacity: 0; } }
 .mono { font-family: "DM Mono", ui-monospace, monospace; }
 
-#c-pantalla { border: 9px solid #0b0d12; background: #fafaf9; color: #1c1917; }
-#c-pantalla .barra { display: flex; justify-content: space-between; align-items: center; padding: 30px 16px 12px; color: #f0f6fc; background: #0d1117; font-weight: 600; font-size: 14px; }
-#c-pantalla .barra svg { width: 40px; }
-#c-pantalla .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
-#c-pantalla .dato, #c-pantalla .lista { padding: 10px 12px; background: #fff; border: 1px solid #e7e5e4; border-radius: 10px; color: #78716c; }
-#c-pantalla .dato b { display: block; font: 500 21px/1.3 "DM Mono", monospace; color: #1c1917; }
-#c-pantalla .dato:last-child { grid-column: 1 / -1; }
-#c-pantalla .dato:last-child b { font-size: 26px; }
-#c-pantalla .lista { margin: 0 12px; }
-#c-pantalla .fila { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #f0efee; color: #1c1917; }
-#c-pantalla .fila:first-of-type { margin-top: 6px; }
-#c-pantalla .estado { margin-top: 10px; }
-#c-pantalla .barras { display: flex; height: 10px; margin: 8px 0 3px; border-radius: 5px; overflow: hidden; background: #dc2626; }
-#c-pantalla #b-aldia { background: #059669; transition: width .6s; }
-#c-pantalla .accion { margin: 12px; padding: 11px; text-align: center; font-weight: 600; background: var(--ambar); border-radius: 8px; }
+#c-pantalla { border: 9px solid #0b0d12; background: var(--hueso); color: var(--tinta); }
+#c-pantalla .barra { display: flex; align-items: center; gap: 10px; padding: 26px 14px 10px; font: 800 17px/1 Archivo, sans-serif; font-stretch: 118%; letter-spacing: -.02em; }
+#c-pantalla .barra svg { width: 30px; height: 30px; border-radius: 8px; background: var(--noche); }
+#c-pantalla .cobrado { margin: 0 10px; padding: 13px 14px 11px; border-radius: 16px; background: var(--noche); color: #fff; }
+#c-pantalla .cobrado > b { display: block; margin: 2px 0 9px; font-size: 31px; font-stretch: 118%; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.olimpica { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.5px; height: 46px; }
+.olimpica::before { content: ""; position: absolute; inset: 50% 0 auto; height: 6px; margin-top: -3px; border-radius: 3px; background: var(--metal); }
+.olimpica i { position: relative; width: 4.5px; height: 42px; border-radius: 2px; background: #19a56f; }
+.olimpica i.falta { height: 32px; background: var(--amarillo); }
+#c-pantalla .leyenda { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--metal); }
+#c-pantalla .leyenda em { font-style: normal; font-weight: 700; color: #3fd29a; }
+#c-pantalla .leyenda em + em, #c-pantalla .leyenda span + span em { color: var(--amarillo); }
+#c-pantalla .bloques { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin: 8px 10px; }
+#c-pantalla .bl { padding: 8px 11px; border-radius: 12px; background: #fff; border: 1px solid #e2e4de; }
+#c-pantalla .bl b { display: block; font-size: 23px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#c-pantalla .bl small { display: block; font-size: 10.5px; }
+#c-pantalla .rojo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+#c-pantalla .riesgo { display: flex; justify-content: space-between; align-items: center; margin: 0 10px 8px; background: var(--amarillo); border-color: var(--amarillo); font-weight: 600; }
+#c-pantalla .riesgo b { font-size: 19px; }
+#c-pantalla .lista { margin: 0 10px; padding: 8px 11px; background: #fff; border: 1px solid #e2e4de; border-radius: 12px; font-weight: 700; }
+#c-pantalla .fila { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid #eef0eb; font-weight: 400; }
+#c-pantalla .fila b { color: var(--verde); }
+#c-pantalla .accion { margin: 9px 10px; padding: 10px; text-align: center; font-weight: 700; color: #1f1600; background: var(--amarillo); border-radius: 9px; }
 .brillo { position: absolute; inset: -30%; background: linear-gradient(115deg, #0000 42%, #ffffff40 48%, #ffffff14 56%, #0000 60%); }
 
 #c-bot { display: flex; flex-direction: column; background: #e9e2d8; color: #111b21; }
@@ -93,23 +102,40 @@ nav a:hover, nav a[aria-current] { border-color: currentColor; }
 #c-logica i { font-style: normal; color: #7fa6ff; }
 #c-logica .cuenta { margin-top: 16px; padding-top: 10px; border-top: 1px solid #ffffff33; }
 #c-logica .cuenta div { display: flex; justify-content: space-between; line-height: 1.8; }
-#c-logica .debe { color: var(--ambar); }
+#c-logica .debe { color: var(--amarillo); }
 #c-logica .cuenta .total { margin-top: 6px; font-size: 16px; color: #fff; }
 
-#c-datos { padding: 30px 16px; background: #0a48f0f2; color: #fff; }
+#c-datos { padding: 30px 16px; background: #16284af5; color: #fff; }
 .tabla { margin-bottom: 13px; border: 1px solid #ffffff80; border-radius: 8px; overflow: hidden; font: 11.5px/1.65 "DM Mono", monospace; }
-.tabla strong { display: block; padding: 5px 10px; font-weight: 500; font-size: 12px; color: var(--azul); background: #fff; }
+.tabla strong { display: block; padding: 5px 10px; font-weight: 500; font-size: 12px; color: var(--noche); background: #fff; }
 .tabla div { display: grid; grid-template-columns: 1fr 1fr 1fr 1.15fr; padding: 3px 10px; }
 .tabla .cols { opacity: .8; }
-.tabla .nueva { background: var(--ambar); color: #000; }
+.tabla .nueva { background: var(--amarillo); color: #000; }
 
 @media (max-width: 52rem) {
-  nav a:not(:last-child) { display: none; }
+  header > a { font-size: 1rem; } nav { gap: .9rem; font-size: .9rem; } nav a:first-child, nav a:nth-child(3) { display: none; }
   .panel { top: auto; bottom: max(1.5rem, env(safe-area-inset-bottom)); width: auto; right: 1.25rem; transform: none; gap: .8rem; }
   .panel p { font-size: 1.05rem; line-height: 1.4; }
   .panel .hecho { font-size: 1rem; }
   .panel .meses { width: 100%; gap: .3rem; }
   .meses button { min-height: 48px; padding: .15rem .35rem; font-size: .8rem; }
+}
+/* ---------- Después del celular: más trabajos ---------- */
+.hoja { padding: clamp(5.5rem, 10vw, 8rem) clamp(1.25rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem); }
+.hoja > p { max-width: 52ch; margin-top: 1rem; }
+.clara { background: var(--hueso); color: var(--tinta); }
+.trabajos { margin: 3rem 0 0; padding: 0; list-style: none; }
+.trabajos li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 8rem; gap: .5rem 2.5rem; align-items: start; padding: 1.8rem 0; border-top: 2px solid #12182622; }
+.trabajos h3 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.8rem); font-stretch: 118%; letter-spacing: -.025em; line-height: 1.1; }
+.trabajos p { max-width: 56ch; }
+.trabajos small { display: block; margin-top: .5rem; font-size: .9rem; color: #545c6b; }
+.sello { justify-self: end; padding: .25rem .8rem; border-radius: 99px; font-size: .9rem; font-weight: 700; white-space: nowrap; background: var(--noche); color: #fff; }
+.sello.proa { background: var(--verde); }
+.sello.uni { background: var(--amarillo); color: #1f1600; }
+.contacto { display: grid; gap: 1.2rem; justify-items: start; }
+@media (max-width: 52rem) {
+  .trabajos li { grid-template-columns: 1fr auto; }
+  .trabajos li > div { grid-column: 1 / -1; grid-row: 2; }
 }
 /* Sin JavaScript: todo el texto queda en una sola columna */
 html:not(.js) :is(.celular, .meses, .deuda, .boton) { display: none; }
@@ -122,17 +148,16 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="262 290 498 334">
-    <path fill="#0a5cff" d="M511 300 642 376v54l-41-25v-6l-90-53-90 53v101l-42-24V376z"/>
-    <path fill="#fff" d="m379 476 42 24v13l90 51 89-51v-30H493l49-37h100v90l-131 78-132-78z"/>
-    <g fill="#fff"><rect x="323" y="392" width="26" height="128" rx="12"/><rect x="292" y="411" width="25" height="86" rx="12"/><rect x="272" y="446" width="15" height="20" rx="4"/><path d="M349 446h22v20h-22z"/><rect x="673" y="392" width="25" height="128" rx="12"/><rect x="704" y="411" width="25" height="86" rx="12"/><rect x="735" y="446" width="15" height="20" rx="4"/><path d="M651 446h22v20h-22z"/></g>
+  <symbol id="logo" viewBox="0 0 64 64">
+    <g fill="#aeb8cc"><rect x="6" y="30" width="52" height="4" rx="2"/><rect x="10" y="25" width="3.5" height="14" rx="1.5"/><rect x="43.5" y="23.5" width="7.5" height="17" rx="2.5"/></g>
+    <rect x="15" y="11" width="7.5" height="42" rx="2.5" fill="#f5b700"/><rect x="24.5" y="15.5" width="7.5" height="33" rx="2.5" fill="#11865a"/><rect x="34" y="19.5" width="7.5" height="25" rx="2.5" fill="#e2e4de"/>
   </symbol>
 </svg>
 
 <header>
   <a href="#inicio">Maximo Alvarado</a>
-  <nav aria-label="Capas de la aplicación">
-    <a href="#pantalla">Pantalla</a><a href="#bot">Bot</a><a href="#logica">Lógica</a><a href="#datos">Datos</a><a href="#contacto">Contacto</a>
+  <nav aria-label="Secciones">
+    <a href="#maxorden">MaxOrden</a><a href="#proyectos">Proyectos</a><a href="#aula">Del aula</a><a href="#contacto">Contacto</a>
   </nav>
 </header>
 
@@ -143,9 +168,9 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
       <div class="pieza dorso"><svg><use href="#logo"/></svg></div>
 
       <div class="pieza capa" id="c-datos">
-        <div class="tabla"><strong>gyms</strong><div class="cols"><span>id</span><span>name</span><span></span><span>status</span></div><div><span>1</span><span>Central</span><span></span><span>active</span></div></div>
-        <div class="tabla"><strong>clientes</strong><div class="cols"><span>id</span><span>gym_id</span><span>nombre</span><span>estado</span></div><div><span>27</span><span>1</span><span>Ana</span><span>true</span></div></div>
-        <div class="tabla"><strong>cuotas_mensuales</strong><div class="cols"><span>gym_id</span><span>mes</span><span>anio</span><span>valor</span></div><div><span>1</span><span>8</span><span>2026</span><span>20000</span></div><div><span>1</span><span>11</span><span>2026</span><span>24000</span></div></div>
+        <div class="tabla"><strong>gyms</strong><div class="cols"><span>id</span><span>name</span><span></span><span>status</span></div><div><span>1</span><span>Ejemplo</span><span></span><span>active</span></div></div>
+        <div class="tabla"><strong>clientes</strong><div class="cols"><span>id</span><span>gym_id</span><span>nombre</span><span>plan_id</span></div><div><span>27</span><span>1</span><span>Ana</span><span>3</span></div></div>
+        <div class="tabla"><strong>plan_precios</strong><div class="cols"><span>plan_id</span><span>mes</span><span>anio</span><span>valor</span></div><div><span>3</span><span>8</span><span>2026</span><span>30000</span></div><div><span>3</span><span>11</span><span>2026</span><span>34000</span></div></div>
         <div class="tabla"><strong>pagos</strong><div class="cols"><span>mes</span><span>anio</span><span>monto</span><span>is_voided</span></div><section id="filas"></section></div>
       </div>
 
@@ -154,7 +179,8 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
                       mes_actual):
 
     <i>if</i> (anio, mes) <i>not in</i> \
-            meses_pagados:
+            meses_pagados \
+            <i>and not</i> en_pausa:
         periodos.append({
             'mes': mes,
             'anio': anio
@@ -170,19 +196,20 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
         <div class="cuenta mono"></div>
       </div>
 
-      <div class="pieza capa" id="c-bot"><div class="cabeza">GymManager</div><div class="chat"></div></div>
+      <div class="pieza capa" id="c-bot"><div class="cabeza">MaxOrden</div><div class="chat"></div></div>
 
       <div class="pieza capa" id="c-pantalla">
-        <div class="barra">Dashboard <svg height="28"><use href="#logo"/></svg></div>
-        <div class="datos">
-          <div class="dato">Clientes activos<b>48</b></div>
-          <div class="dato">Adeudan<b id="v-adeudan"></b></div>
-          <div class="dato">Al día<b id="v-aldia"></b></div>
-          <div class="dato">Cuota actual<b>$24 mil</b></div>
-          <div class="dato">Ingresos del mes<b id="v-ingresos"></b></div>
+        <div class="barra"><svg><use href="#logo"/></svg> Dashboard</div>
+        <div class="cobrado">Cobrado en Diciembre 2026<b id="v-ingresos"></b>
+          <div class="olimpica" id="discos"></div>
+          <div class="leyenda"><span><em id="v-aldia"></em> con este mes pago</span><span><em id="v-faltan"></em> todavía no</span></div>
         </div>
+        <div class="bloques">
+          <div class="bl">Socios activos<b>110</b></div>
+          <div class="bl rojo">Adeudan<b id="v-adeudan"></b><small id="v-deuda"></small></div>
+        </div>
+        <div class="bl riesgo">En riesgo de dejar<b>10</b></div>
         <div class="lista">Últimos pagos<div id="v-pagos"></div></div>
-        <div class="lista estado">Estado de pago de este mes<div class="barras"><i id="b-aldia"></i><i></i></div></div>
         <div class="accion">Registrar pago</div>
         <div class="brillo"></div>
       </div>
@@ -190,43 +217,96 @@ html:not(.js) .panel { position: static; width: auto; padding: 5rem 1.5rem; tran
 
     <section class="panel" data-tono="claro">
       <h1>Maximo Alvarado</h1>
-      <p>Programador. Hago aplicaciones web completas, desde la pantalla hasta la base de datos.</p>
-      <p class="hecho">Bajá y te desarmo una.</p>
+      <p>Programador de Río Cuarto. Pasé por ProA, estudio en la universidad y hago MaxOrden, un sistema para gimnasios.</p>
+      <p class="hecho">Bajá y te lo desarmo.</p>
     </section>
     <section class="panel" data-tono="claro">
-      <h2>Esto es GymManager</h2>
-      <p>Una aplicación web para dueños de gimnasios de barrio. Por fuera se ve una pantalla. Por dentro son cuatro capas que trabajan juntas.</p>
+      <h2>Esto es MaxOrden</h2>
+      <p>Cuotas, deudas y asistencia de un gimnasio, sin planillas. Por fuera se ve una pantalla. Por dentro son cuatro capas.</p>
     </section>
     <section class="panel" data-tono="oscuro">
       <h2>La pantalla</h2>
-      <p>Lo primero que ve el dueño: quién está al día, quién debe y cuánto entró este mes.</p>
-      <p class="hecho">Hecha con HTML, CSS, JavaScript y Bootstrap.</p>
+      <p>De un vistazo: cuánto se cobró, quién falta pagar y quién está por dejar. Cada disco de la barra son socios.</p>
+      <p class="hecho">HTML, CSS, JavaScript y Bootstrap. Con modo claro y oscuro.</p>
     </section>
     <section class="panel" data-tono="claro">
       <h2>El bot de WhatsApp</h2>
-      <p>El dueño registra un pago conversando, sin abrir la aplicación. Probalo y mirá cómo cambian las otras capas.</p>
+      <p>Un adicional: el dueño registra un pago conversando, sin abrir la app. Probalo y mirá cómo cambian las otras capas.</p>
       <button class="boton" type="button" id="pagar">Registrar el pago de Ana</button>
-      <p class="hecho">Hecho con Python y Twilio.</p>
+      <p class="hecho">Python y Twilio.</p>
     </section>
     <section class="panel" data-tono="claro">
       <h2>La lógica</h2>
-      <p>¿Cuánto debe cada uno? Se cuenta desde el mes siguiente al alta, con el precio que tenía cada mes. Tocá los meses.</p>
+      <p>¿Cuánto debe cada uno? Se cuenta desde el mes siguiente al alta, con el precio de cada mes. Tocá los meses.</p>
       <div class="meses" role="group" aria-label="Meses pagados por Ana"></div>
       <p class="deuda" role="status"></p>
-      <p class="hecho">Escrita en Python con Flask, con 11 pruebas solo para las deudas.</p>
+      <p class="hecho">Python con Flask, con más de 600 pruebas automáticas en el proyecto.</p>
     </section>
     <section class="panel" data-tono="oscuro">
       <h2>Los datos</h2>
-      <p>Cada pago queda unido a un cliente y a su gimnasio. Si se anula, se marca como anulado, pero no se borra.</p>
+      <p>Cada pago queda unido a un socio y a su gimnasio. Si se anula, se marca como anulado, pero no se borra.</p>
       <p class="hecho">PostgreSQL y SQLAlchemy. Los datos que ves acá son de ejemplo.</p>
     </section>
     <section class="panel" data-tono="claro">
-      <h2>¿Armamos la próxima?</h2>
-      <p>Busco proyectos que alguien use de verdad.</p>
-      <a class="correo" href="mailto:maxmes1119@gmail.com">maxmes1119@gmail.com</a>
-      <p><a href="https://github.com/Maxi-avv">Mi código en GitHub</a></p>
+      <h2>Todo junto</h2>
+      <p>También tiene check-in con QR, portal del socio, cobro con Mercado Pago y avisos por WhatsApp.</p>
+      <p class="hecho">Gratis hasta 15 socios activos.</p>
     </section>
   </div>
+</main>
+
+<section class="hoja clara" id="proyectos">
+  <h2>Otros proyectos</h2>
+  <ul class="trabajos">
+    <li>
+      <h3>ScoutMe</h3>
+      <div><p>Una plataforma que conecta jugadores con ojeadores: perfiles, videos, buscador, eventos y mensajes.</p><small>Python, Flask, SQLite y Bootstrap</small></div>
+    </li>
+    <li>
+      <h3>Detector de imágenes falsas</h3>
+      <div><p>Un programa que usa un modelo de inteligencia artificial ya entrenado para decir si una imagen es real o falsa.</p><small>Python y Transformers. Hecho en equipo.</small></div>
+    </li>
+  </ul>
+</section>
+
+<section class="hoja clara" id="aula">
+  <h2>Del aula</h2>
+  <p>Trabajos del colegio y de la universidad. Son ejercicios, no productos: muestran con qué fui aprendiendo.</p>
+  <ul class="trabajos">
+    <li>
+      <h3>KGram Stories</h3>
+      <div><p>Sugiere la próxima palabra de una frase según lo que aprendió de un texto. Con interfaz propia y pruebas.</p><small>Java y JUnit. Introducción a los Algoritmos, UNRC.</small></div>
+      <span class="sello uni">Universidad</span>
+    </li>
+    <li>
+      <h3>Calculadora de racionales</h3>
+      <div><p>Resuelve expresiones con fracciones usando una pila doblemente enlazada hecha a mano.</p><small>Java</small></div>
+      <span class="sello uni">Universidad</span>
+    </li>
+    <li>
+      <h3>Tienda con carrito</h3>
+      <div><p>Una aplicación de escritorio inspirada en Hollow Knight: stock, carrito y compra guardada en un archivo.</p><small>Python y Tkinter. Trabajo final de Programación IV.</small></div>
+      <span class="sello proa">ProA</span>
+    </li>
+    <li>
+      <h3>Registro del clima</h3>
+      <div><p>Pide los datos del día, los valida y da consejos según el tipo de clima.</p><small>Python, 6.º año</small></div>
+      <span class="sello proa">ProA</span>
+    </li>
+    <li>
+      <h3>Compatibilidad de nombres</h3>
+      <div><p>El juego de contar letras entre dos nombres hasta llegar a un porcentaje, hecho con listas y ciclos.</p><small>Python</small></div>
+      <span class="sello proa">ProA</span>
+    </li>
+  </ul>
+</section>
+
+<footer class="hoja contacto" id="contacto">
+  <h2>¿Armamos la próxima?</h2>
+  <p>Busco proyectos que alguien use de verdad.</p>
+  <a class="correo" href="mailto:maxmes1119@gmail.com">maxmes1119@gmail.com</a>
+  <p><a href="https://github.com/Maxi-avv">GitHub</a></p>
+</footer>
 </main>
 
 <script>
@@ -238,10 +318,10 @@ const esperar = ms => new Promise(f => setTimeout(f, ms));
 /* ---------- Un solo estado para todas las capas ---------- */
 const HOY = { mes: 12, anio: 2026 }, ALTA = { mes: 7, anio: 2026 };
 const NOMBRES = { 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre' };
-const CUOTAS = { 8: 20000, 9: 20000, 10: 20000, 11: 24000, 12: 24000 };
+const CUOTAS = { 8: 30000, 9: 30000, 10: 30000, 11: 34000, 12: 34000 };
 const pagados = new Set([8, 9, 10, 11]);
 
-// Mismo recorrido que Cliente._periodos_adeudados() en GymManager
+// Mismo recorrido que Cliente._periodos_adeudados() en MaxOrden
 function periodosAdeudados(alta, hoy, pagos) {
   const periodos = [];
   let mes = alta.mes + 1, anio = alta.anio;
@@ -264,12 +344,18 @@ function pintar(nuevo) {
   $('.deuda').textContent = debe.length ? `Ana debe ${debe.length} ${debe.length === 1 ? 'mes' : 'meses'}: ${pesos(total)}` : 'Ana está al día';
   $('.cuenta').innerHTML = Object.keys(NOMBRES).map(m => `<div class="${pagados.has(+m) ? '' : 'debe'}"><span>${NOMBRES[m]}</span><span>${pagados.has(+m) ? 'pagado' : pesos(CUOTAS[m])}</span></div>`).join('') + `<div class="total"><span>Total</span><span>${pesos(total)}</span></div>`;
   $('#filas').innerHTML = [...pagados].sort((a, b) => a - b).map(m => `<div class="${m === nuevo ? 'nueva' : ''}"><span>${m}</span><span>2026</span><span>${CUOTAS[m]}</span><span>false</span></div>`).join('');
-  const alDia = 36 + (debe.length ? 0 : 1);
+  // Números de la demo de MaxOrden: 110 socios activos, 94 con diciembre pago antes de Ana
+  const pagoDic = pagados.has(12), alDia = 94 + (pagoDic ? 1 : 0);
   $('#v-aldia').textContent = alDia;
-  $('#b-aldia').style.width = alDia / 48 * 100 + '%';
-  $('#v-adeudan').textContent = 48 - alDia;
-  $('#v-ingresos').textContent = pesos(864000 + (pagados.has(12) ? CUOTAS[12] : 0));
-  $('#v-pagos').innerHTML = [...(pagados.has(12) ? ['Ana Ruiz'] : []), 'Bruno Sosa', 'Carla Díaz', 'Leo Paz'].slice(0, 3).map(n => `<div class="fila"><span>${n}</span><span class="mono">$24.000</span></div>`).join('');
+  $('#v-faltan').textContent = 110 - alDia;
+  $('#v-adeudan').textContent = 15 + (debe.length ? 1 : 0);
+  $('#v-deuda').textContent = pesos(829000 + total) + ' en total';
+  $('#v-ingresos').textContent = pesos(1372600 + (pagoDic ? CUOTAS[12] : 0));
+  const enPago = Math.ceil(alDia / 3);
+  $('#discos').innerHTML = Array.from({ length: Math.ceil(110 / 3) }, (_, n) => `<i class="${n < enPago ? '' : 'falta'}"></i>`).join('');
+  const ultimos = [['Agustín Ledesma', 34000], ['Micaela Flores', 30000], ['Santino Suárez', 26000]];
+  if (pagoDic) ultimos.unshift(['Ana Ruiz', CUOTAS[12]]);
+  $('#v-pagos').innerHTML = ultimos.slice(0, 3).map(([n, v]) => `<div class="fila"><span>${n}</span><b>+${pesos(v)}</b></div>`).join('');
 }
 
 $('.meses').innerHTML = Object.keys(NOMBRES).map(m => `<button type="button" data-mes="${m}"><span>${NOMBRES[m].slice(0, 3)}</span><span></span></button>`).join('');
@@ -296,11 +382,11 @@ const CHARLA = [
   ['yo', 'Ana'],
   ['', 'Cliente: Ana Ruiz\n\n¿Para qué mes?\n\nFormato: MM/YYYY\nEjemplo: 05/2026'],
   ['yo', '12/2026'],
-  ['', 'Monto sugerido: $24.000\n\nMétodo de pago:\n\n- EFECTIVO\n- TRANSFERENCIA\n- MERCADO PAGO'],
+  ['', 'Monto sugerido: $34.000\n\nMétodo de pago:\n\n- EFECTIVO\n- TRANSFERENCIA\n- MERCADO PAGO'],
   ['yo', 'TRANSFERENCIA'],
-  ['', '✅ Confirmar pago\n\nCliente: Ana Ruiz\nMonto: $24000\nMes: 12/2026\nMétodo: TRANSFERENCIA'],
+  ['', '✅ Confirmar pago\n\nCliente: Ana Ruiz\nMonto: $34000\nMes: 12/2026\nMétodo: TRANSFERENCIA'],
   ['yo', 'CONFIRMAR'],
-  ['', '✅ Pago registrado correctamente.\n\nCliente: Ana Ruiz\nMonto: $24000'],
+  ['', '✅ Pago registrado correctamente.\n\nCliente: Ana Ruiz\nMonto: $34000'],
 ];
 const chat = $('.chat'), pagar = $('#pagar');
 function globo([quien, texto]) {
@@ -342,13 +428,13 @@ const POSES = [
   activa(0), activa(1), activa(2), activa(3),
   [6, 336, -4, .96, 0, 0, ...CERRADO],
 ];
-const FONDOS = [[10, 72, 240], [13, 17, 23], [221, 227, 236], [4, 58, 52], [16, 21, 31], [245, 158, 11], [10, 72, 240]];
+const FONDOS = [[15, 27, 51], [9, 14, 27], [226, 228, 222], [7, 70, 60], [28, 37, 58], [245, 183, 0], [13, 104, 70]];
 const paneles = [...document.querySelectorAll('.panel')];
 const enlaces = [...document.querySelectorAll('nav a')];
 const ULTIMA = POSES.length - 1;
 
 // Paradas para los enlaces del menú: anclas comunes dentro del recorrido
-['inicio', 'gymmanager', 'pantalla', 'bot', 'logica', 'datos', 'contacto'].forEach((id, i) => {
+['inicio', 'maxorden', 'pantalla', 'bot', 'logica', 'datos', 'todo'].forEach((id, i) => {
   const a = document.createElement('span');
   a.id = id; a.className = 'parada'; a.style.top = `calc(${i / ULTIMA} * (100% - 100svh))`;
   $('.viaje').prepend(a);
@@ -365,6 +451,10 @@ function destino() {
 }
 
 function cuadro(ahora = 0) {
+  const fin = $('.viaje').offsetHeight;
+  $('header').classList.toggle('solido', scrollY > fin - innerHeight * .5);
+  // Con el celular fuera de la vista no hay nada que dibujar
+  if (scrollY > fin) { antes = ahora; if (!quieto) requestAnimationFrame(cuadro); return; }
   const paso = ms => 1 - Math.exp(-Math.min(100, Math.max(0, ahora - antes)) / ms);
   const k = paso(170), kr = paso(220);
   antes = ahora;
@@ -379,8 +469,8 @@ function cuadro(ahora = 0) {
   raton.sx += (raton.x - raton.sx) * kr; raton.sy += (raton.y - raton.sy) * kr;
   const flota = quieto ? 0 : Math.sin(ahora / 1100) * 7;
   const movil = innerWidth <= 832;
-  const base = movil ? Math.max(.4, Math.min((innerHeight - 370) / 570, .78)) : Math.min(innerHeight * .84 / 620, 1.2);
-  const cx = innerWidth * (movil ? .5 : .73) + (movil ? 0 : p[4]), cy = innerHeight * (movil ? .3 : .52) + p[5] * base;
+  const base = movil ? Math.max(.4, Math.min((innerHeight - 405) / 570, .78)) : Math.min(innerHeight * .84 / 620, 1.2);
+  const cx = innerWidth * (movil ? .5 : .73) + (movil ? 0 : p[4]), cy = innerHeight * (movil ? .31 : .52) + p[5] * base;
   cel.style.transform = `translate3d(${cx}px, ${cy + flota}px, 0) scale(${base * p[3]}) rotateX(${p[0] - raton.sy * 7 + giroX}deg) rotateY(${p[1] + raton.sx * 9 + giro}deg) rotateZ(${p[2]}deg)`;
   capas.forEach((c, n) => {
     const [z, x, y, o] = p.slice(6 + n * 4, 10 + n * 4);
@@ -405,7 +495,7 @@ function cuadro(ahora = 0) {
   if (cerca !== actual) {
     actual = cerca;
     $('header').style.color = paneles[cerca].dataset.tono === 'oscuro' ? '#0d1117' : '#fff';
-    enlaces.forEach((a, n) => n + 2 === cerca ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    cerca ? enlaces[0].setAttribute('aria-current', 'true') : enlaces[0].removeAttribute('aria-current');
   }
   if (!quieto) requestAnimationFrame(cuadro);
 }
@@ -427,7 +517,8 @@ if (location.search === '?test') {
   console.assert(p(ALTA, HOY, [8, 9, 10, 11]) === '12', 'debe solo diciembre');
   console.assert(p(ALTA, HOY, [8, 10, 11, 12]) === '9', 'un hueco en el medio cuenta');
   console.assert(p({ mes: 11, anio: 2025 }, { mes: 1, anio: 2026 }, []) === '12,1', 'cruza el cambio de año');
-  console.assert(totalDe([10, 11]) === 44000, 'cada mes usa su precio');
+  console.assert(totalDe([10, 11]) === 64000, 'cada mes usa su precio');
+  console.assert($('#v-adeudan').textContent === '16' && $('#v-faltan').textContent === '16', 'la pantalla arranca con los números de la demo');
   console.assert(POSES.every(x => x.length === 23), 'poses completas');
   console.log('Autoprueba terminada');
 }
