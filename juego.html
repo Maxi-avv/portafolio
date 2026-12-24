@@ -31,6 +31,7 @@ button, .btn { min-height: 44px; padding: 0 1rem; display: inline-flex; align-it
 #inicio h1 { margin: 0; font-size: clamp(2.4rem, 8vw, 5.5rem); font-stretch: 125%; line-height: .98; letter-spacing: -.035em; }
 #inicio p { margin: 0; max-width: 36ch; }
 [hidden] { display: none !important; }
+#musica { position: fixed; right: .7rem; top: 6.6rem; min-height: 44px; font-size: .85rem; color: #eaf4ff; background: #0b1626cc; border: 1px solid #9fc4e855; }
 #mapa button.grande { width: 40px; }
 #mapa button.grande::before { width: 17px; height: 17px; }
 #jefe { position: fixed; left: 0; right: 0; top: 17%; text-align: center; pointer-events: none; text-shadow: 0 4px 24px #000; animation: jefe 2.8s ease both; }
@@ -49,6 +50,7 @@ button, .btn { min-height: 44px; padding: 0 1rem; display: inline-flex; align-it
   <a href="index.html">Versión clásica</a>
 </header>
 <nav id="mapa" aria-label="Ir a un proyecto"></nav>
+<button type="button" id="musica" hidden></button>
 <aside id="placa" class="oculta" aria-live="polite"></aside>
 <div id="inicio">
   <h1>Maximo Alvarado</h1>
@@ -187,14 +189,66 @@ function brillo(color, tam, padre, x = 0, y = 0, z = 0) {
   s.scale.setScalar(tam); s.position.set(x, y, z); padre.add(s); return s;
 }
 
-// senderos de lajas desde la salida hasta cada lugar
-const pasos = [];
-for (const e of ESTELAS) {
-  const dx = e.x - SALIDA.x, dz = e.z - SALIDA.z, d = Math.hypot(dx, dz);
-  for (let k = 1.2; k < d - e.r - .6; k += 1.25) for (const l of [-.26, .26])
-    pasos.push([SALIDA.x + (dx * k - dz * l) / d, SALIDA.z + (dz * k + dx * l) / d]);
+// caminos: una curva desde la plaza hasta cada lugar, con borde del color del proyecto, faroles y luces que marcan el rumbo
+function cinta(puntos, ancho, mat, y) {
+  const pos = [], idx = [];
+  puntos.forEach((q, i) => {
+    const a = puntos[Math.max(0, i - 1)], b = puntos[Math.min(puntos.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z);
+    const nx = -(b.z - a.z) / l * ancho / 2, nz = (b.x - a.x) / l * ancho / 2;
+    pos.push(q.x + nx, y, q.z + nz, q.x - nx, y, q.z - nz);
+    if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = malla(g, mat, 0, 0, 0); m.castShadow = false; return m;
 }
-campo(new THREE.CylinderGeometry(1, 1.05, .09, 6), roca(0x56799f), pasos.length, (o, i) => { o.position.set(pasos[i][0] + entre(-.12, .12), .01 + entre(0, .03), pasos[i][1] + entre(-.12, .12)); o.rotation.set(0, entre(0, 6), 0); o.scale.set(entre(.26, .42), 1, entre(.22, .36)); });
+const plazaU = { u: 0, v: -7 }, pasos = [], caminos = [], losas = [];
+const calzada = roca(0x4a6c98); calzada.side = THREE.DoubleSide;
+ESTELAS.forEach((e, n) => {
+  const du = e.u - plazaU.u, dv = e.v - plazaU.v, d = Math.hypot(du, dv);
+  // termina en el borde de la arena o delante de la estela
+  const fin = 1 - (e.jefe ? e.rango - 1.1 : e.r + .5) / d, lado = Math.sign(e.u) || 0;
+  const cu = plazaU.u + du * .5 + dv / d * d * .14 * lado, cv = plazaU.v + dv * .5 - du / d * d * .14 * lado;
+  const en = t => { const k = 1 - t; return mundo(k * k * plazaU.u + 2 * k * t * cu + t * t * e.u, k * k * plazaU.v + 2 * k * t * cv + t * t * e.v); };
+  const puntos = Array.from({ length: 41 }, (_, i) => en(fin * i / 40));
+  const grande = e.jefe === 'maxorden', ancho = grande ? 2 : e.jefe ? 1.5 : 1.15;
+  cinta(puntos, ancho + .3, new THREE.MeshBasicMaterial({ color: new THREE.Color(e.c).multiplyScalar(.55), side: THREE.DoubleSide }), .012 + n * .001);
+  cinta(puntos, ancho, calzada, .035 + n * .001);
+  puntos.forEach((q, i) => { pasos.push([q.x, q.z]); if (i > 3 && i % 3 === 0) losas.push([q.x, q.z, ancho]); });
+  caminos.push({ puntos, color: new THREE.Color(e.c) });
+  // faroles al costado
+  for (const [i, costado] of [[16, 1], [30, -1]]) {
+    const q = puntos[i], sig = puntos[i + 1], l = Math.hypot(sig.x - q.x, sig.z - q.z);
+    const x = q.x - (sig.z - q.z) / l * (ancho / 2 + .45) * costado, z = q.z + (sig.x - q.x) / l * (ancho / 2 + .45) * costado;
+    if (ESTELAS.some(o => Math.hypot(x - o.x, z - o.z) < o.rango - .5)) continue;
+    OBSTACULOS.push({ x, z, r: .16 });
+    malla(new THREE.CylinderGeometry(.06, .09, 1.1, 6), roca(0x2c3f63), x, .55, z);
+    malla(new THREE.OctahedronGeometry(.17), luz(e.c), x, 1.25, z).scale.y = 1.3;
+    brillo(e.c, 1.5, escena, x, 1.25, z);
+  }
+});
+campo(new THREE.CylinderGeometry(1, 1, .05, 6), roca(0x6b8fbc), losas.length, (o, i) => { const [x, z, ancho] = losas[i]; o.position.set(x + entre(-.15, .15), .06, z + entre(-.15, .15)); o.rotation.set(0, entre(0, 6), 0); o.scale.set(ancho * entre(.2, .3), 1, ancho * entre(.18, .26)); });
+// plaza de salida
+const centro = mundo(plazaU.u, plazaU.v);
+malla(new THREE.CylinderGeometry(2.3, 2.45, .1, 32), roca(0x46689a), centro.x, .05, centro.z).castShadow = false;
+for (const rad of [2.3, 1.4]) malla(new THREE.TorusGeometry(rad, .05, 6, 48), luz(0x9fd0ff), centro.x, .11, centro.z).rotation.x = Math.PI / 2;
+// lucecitas que viajan por cada camino
+const POR = 7, luces = new Float32Array(caminos.length * POR * 3), tintes = new Float32Array(caminos.length * POR * 3);
+caminos.forEach((c, n) => { for (let j = 0; j < POR; j++) c.color.toArray(tintes, (n * POR + j) * 3); });
+const geoLuces = new THREE.BufferGeometry();
+geoLuces.setAttribute('position', new THREE.BufferAttribute(luces, 3)); geoLuces.setAttribute('color', new THREE.BufferAttribute(tintes, 3));
+function correr(t) {
+  caminos.forEach((c, n) => {
+    for (let j = 0; j < POR; j++) {
+      const k = ((j / POR + t * .07) % 1) * 40, i = Math.floor(k), a = c.puntos[i], b = c.puntos[Math.min(40, i + 1)];
+      luces.set([a.x + (b.x - a.x) * (k - i), .2, a.z + (b.z - a.z) * (k - i)], (n * POR + j) * 3);
+    }
+  });
+  geoLuces.attributes.position.needsUpdate = true;
+}
+correr(0);
+const viajeras = new THREE.Points(geoLuces, new THREE.PointsMaterial({ size: .75, map: halo, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+viajeras.frustumCulled = false; escena.add(viajeras);
 // lugares libres: lejos de las estelas, de los senderos y entre sí
 const ocupados = [];
 function libres(n, radio, margen) {
@@ -210,7 +264,7 @@ function libres(n, radio, margen) {
 }
 // lagunas que brillan
 const agua = new THREE.MeshStandardMaterial({ color: 0x1d6f9e, emissive: 0x0b3a5c, roughness: .12, metalness: .5 });
-for (const [x, z] of libres(6, 2.3, 2)) {
+for (const [x, z] of libres(6, 2.3, 3.2)) {
   const rad = entre(1.3, 2.1);
   malla(new THREE.CircleGeometry(rad, 26), agua, x, .025, z).rotation.x = -Math.PI / 2;
   campo(piedra, roca(0x33527c), 16, (o, i) => { const a = i / 16 * Math.PI * 2; o.position.set(x + Math.cos(a) * rad, .06, z + Math.sin(a) * rad); o.rotation.set(entre(0, 3), entre(0, 3), 0); o.scale.setScalar(entre(.14, .34)); });
@@ -227,7 +281,7 @@ for (const [x, z] of libres(12, 1.2, 1.3)) {
 }
 // hongos luminosos, en manchones
 const tallos = roca(0xb8c9e0), sombreros = [0x55e0ff, 0xb58cff, 0x5dffb0, 0xffc861].map(luz), domo = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-libres(34, .7, .9).forEach(([x, z], n) => {
+libres(34, .7, 1.5).forEach(([x, z], n) => {
   const mat = sombreros[n % 4];
   for (let i = 0; i < 4; i++) {
     const h = entre(.18, .75), px = x + entre(-.55, .55), pz = z + entre(-.55, .55);
@@ -237,7 +291,7 @@ libres(34, .7, .9).forEach(([x, z], n) => {
   if (n % 3 === 0) brillo(mat.color, 2.2, escena, x, .5, z);
 });
 // pasto de cueva
-campo(cono, roca(0x2f7a78), 420, o => { const a = entre(0, 6.3), d = Math.sqrt(azar()) * RADIO; const x = Math.cos(a) * d, z = Math.sin(a) * d; const enPaso = pasos.some(([px, pz]) => Math.hypot(x - px, z - pz) < .5); o.position.set(x, enPaso ? -1 : .13, z); o.rotation.set(entre(-.3, .3), 0, entre(-.3, .3)); o.scale.set(.05, entre(.18, .45), .05); });
+campo(cono, roca(0x2f7a78), 420, o => { const a = entre(0, 6.3), d = Math.sqrt(azar()) * RADIO; const x = Math.cos(a) * d, z = Math.sin(a) * d; const enPaso = pasos.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1); o.position.set(x, enPaso ? -1 : .13, z); o.rotation.set(entre(-.3, .3), 0, entre(-.3, .3)); o.scale.set(.05, entre(.18, .45), .05); });
 // arcos de piedra al fondo
 for (const u of [-13, 13]) {
   const c = mundo(u, 19), arco = new THREE.Group(); arco.position.set(c.x, 0, c.z); arco.rotation.y = GIRO; escena.add(arco);
@@ -418,26 +472,57 @@ const cristales = ESTELAS.map(e => {
 });
 const faro = new THREE.PointLight(0xffffff, 60, 18); escena.add(faro);
 
-// el personaje: una luciérnaga propia
+// el personaje: Chispa, una luciérnaga propia con bufanda
 const bicho = new THREE.Group(), cuerpo = new THREE.Group(); bicho.add(cuerpo); escena.add(bicho);
-const oscuro = roca(0x26365a);
-malla(bola, luz(0xffd879), -.16, .36, 0, cuerpo).scale.set(.33, .29, .29);
-malla(bola, oscuro, .12, .55, 0, cuerpo).scale.set(.24, .25, .24);
-malla(bola, oscuro, .24, .88, 0, cuerpo).scale.setScalar(.27);
-for (const z of [-.11, .11]) {
-  malla(bola, luz(0xffffff), .46, .92, z, cuerpo).scale.setScalar(.06);
-  const antena = malla(caja, oscuro, .24, 1.22, z, cuerpo); antena.scale.set(.035, .34, .035); antena.rotation.set(z * 2, 0, -.35);
-  malla(bola, luz(0xffd879), .31, 1.39, z * 1.35, cuerpo).scale.setScalar(.055);
-}
-const alas = [-1, 1].map(l => {
-  const raiz = new THREE.Group(); raiz.position.set(0, .66, l * .12); cuerpo.add(raiz);
-  const ala = malla(bola, new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: .5, depthWrite: false }), -.24, .18, l * .26, raiz);
-  ala.scale.set(.32, .035, .2); ala.rotation.z = -.5;
-  return raiz;
+cuerpo.scale.setScalar(1.35);
+const oscuro = roca(0x2b3f6e), crema = roca(0xf3e9d2), tela = roca(0xd9363e), negro = luz(0x0b1020);
+const parte = (geo, mat, x, y, z, sx, sy = sx, sz = sx, padre = cuerpo) => { const m = malla(geo, mat, x, y, z, padre); m.scale.set(sx, sy, sz); return m; };
+const esfera = new THREE.SphereGeometry(1, 22, 16);
+// cola que alumbra, con dos anillos
+const cola = new THREE.Group(); cola.position.set(-.24, .42, 0); cola.rotation.z = .3; cuerpo.add(cola);
+parte(esfera, luz(0xffd24a), -.1, 0, 0, .34, .27, .27, cola);
+for (const [x, rad] of [[-.08, .272], [-.25, .236]]) parte(new THREE.TorusGeometry(1, .09, 6, 28), oscuro, x, 0, 0, rad, rad, .4, cola).rotation.y = Math.PI / 2;
+parte(esfera, oscuro, .08, .55, 0, .2, .23, .2);                           // torso
+for (const z of [-.1, .1]) parte(esfera, oscuro, .12, .27, z, .07, .11, .07);  // patitas
+for (const z of [-.23, .23]) parte(esfera, oscuro, .16, .5, z, .06, .13, .06).rotation.x = -z * 2.2;  // bracitos
+// cabeza grande con cara clara y ojos que parpadean
+const testa = new THREE.Group(); testa.position.set(.14, .98, 0); cuerpo.add(testa);
+parte(esfera, oscuro, 0, 0, 0, .37, .35, .38, testa);
+parte(esfera, crema, .12, -.035, 0, .29, .28, .32, testa);
+const ojos = [-.13, .13].map(z => {
+  const o = new THREE.Group(); o.position.set(.385, .0, z); testa.add(o);
+  parte(esfera, negro, 0, 0, 0, .045, .11, .078, o);
+  parte(esfera, luz(0xffffff), .04, .04, -.018, .014, .03, .024, o);
+  return o;
 });
-for (const x of [-.02, .18]) malla(caja, oscuro, x, .08, 0, cuerpo).scale.set(.06, .2, .06);
-brillo(0xffd879, 3, bicho, -.16, .4, .1);
-const lampara = new THREE.PointLight(0xffd879, 14, 9); lampara.position.set(0, .8, .8); bicho.add(lampara);
+for (const z of [-.21, .21]) parte(esfera, luz(0xff9d8a), .34, -.11, z, .02, .035, .055, testa);  // cachetes
+const antenas = [-1, 1].map(l => {
+  const a = new THREE.Group(); a.position.set(.04, .3, l * .13); testa.add(a);
+  const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(0, .34, l * .06), new THREE.Vector3(.2, .42, l * .2));
+  malla(new THREE.TubeGeometry(curva, 12, .022, 6), oscuro, 0, 0, 0, a);
+  parte(esfera, luz(0xffd879), .2, .42, l * .2, .065, .065, .065, a); brillo(0xffd879, .55, a, .2, .42, l * .2);
+  return a;
+});
+// bufanda: el nudo y una cola de tramos que flamea
+parte(new THREE.TorusGeometry(1, .34, 8, 24), tela, .1, .71, 0, .17, .17, .2).rotation.x = Math.PI / 2;
+const bufanda = Array.from({ length: 5 }, (_, i) => parte(caja, tela, -.08 - i * .13, .7, .08, .15, .05, .17 - i * .018));
+// alas con forma de hoja, dos por lado
+const forma = new THREE.Shape(); forma.moveTo(0, 0); forma.bezierCurveTo(.1, .22, .55, .34, .66, .12); forma.bezierCurveTo(.72, -.08, .25, -.14, 0, 0);
+const hoja = new THREE.ShapeGeometry(forma, 16), tul = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide });
+const alas = [-1, 1].flatMap(l => [[.95, .02], [.65, -.3]].map(([tam, caida]) => {
+  const raiz = new THREE.Group(); raiz.position.set(-.04, .66, l * .12); cuerpo.add(raiz);
+  const ala = malla(hoja, tul, 0, 0, 0, raiz); ala.scale.setScalar(tam);
+  ala.rotation.set(l * Math.PI / 2, 0, 0); ala.rotation.order = 'YXZ'; ala.rotation.y = Math.PI - l * (.75 + caida);
+  return { raiz, l, caida };
+}));
+const sombra = malla(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: 0x02060e, transparent: true, opacity: .45, depthWrite: false }), 0, .13, 0, bicho); sombra.rotation.x = -Math.PI / 2;
+brillo(0xffd879, 2.4, bicho, -.25, .8, .1);
+const lampara = new THREE.PointLight(0xffd879, 14, 9); lampara.position.set(0, 1.1, .8); bicho.add(lampara);
+// estela de chispitas
+const rastro = new Float32Array(28 * 3).fill(-9), geoRastro = new THREE.BufferGeometry();
+geoRastro.setAttribute('position', new THREE.BufferAttribute(rastro, 3));
+const chispas = new THREE.Points(geoRastro, new THREE.PointsMaterial({ size: .5, map: halo, color: 0xffd879, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+chispas.frustumCulled = false; escena.add(chispas);
 
 sinSombra(bicho);
 
@@ -448,8 +533,51 @@ const geoMotas = new THREE.BufferGeometry(); geoMotas.setAttribute('position', n
 const polvo = new THREE.Points(geoMotas, new THREE.PointsMaterial({ map: halo, color: 0xbfe4ff, size: .22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 escena.add(polvo);
 
+/* ---------- Música (compuesta acá, sin archivos) ---------- */
+const NOTA = n => 440 * 2 ** ((n - 69) / 12), PULSO = .75;
+// la menor, fa, do, sol: bajo + acorde; y una melodía de cajita
+const ACORDES = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]];
+const MELODIA = [[76, 0, 72, 0, 69, 0, 71, 72], [77, 0, 0, 76, 72, 0, 69, 0], [79, 0, 76, 0, 72, 0, 74, 76], [74, 0, 71, 0, 67, 0, 0, 0]];
+let audio = null, salida, eco, compas = 0, proximo = 0, suena = true;
+try { suena = localStorage.getItem('musica') !== 'no'; } catch {}
+function tono(f, desde, dura, vol, tipo, ataque, destino = salida) {
+  const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f;
+  g.gain.setValueAtTime(0, desde); g.gain.linearRampToValueAtTime(vol, desde + ataque); g.gain.exponentialRampToValueAtTime(.0001, desde + dura);
+  o.connect(g).connect(destino); o.start(desde); o.stop(desde + dura + .05);
+}
+function programar() {
+  if (audio.state !== 'running') return;
+  while (proximo < audio.currentTime + 1) {
+    const largo = PULSO * 8, t = Math.max(proximo, audio.currentTime), i = compas % 4, [bajo, ...voces] = ACORDES[i];
+    tono(NOTA(bajo), t, largo, .16, 'sine', 1.2);
+    voces.forEach(n => { tono(NOTA(n), t, largo + .8, .045, 'triangle', 2); tono(NOTA(n) * 1.004, t, largo + .8, .03, 'sine', 2.4); });
+    if (compas % 8 > 1) MELODIA[i].forEach((n, k) => { if (n) { tono(NOTA(n), t + k * PULSO, 2.2, .085, 'sine', .01, eco); tono(NOTA(n + 12), t + k * PULSO, .7, .022, 'sine', .01, eco); } });
+    proximo = t + largo; compas++;
+  }
+}
+function arrancarMusica() {
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  if (!audio) {
+    audio = new C();
+    salida = audio.createGain(); salida.gain.value = .55; salida.connect(audio.destination);
+    eco = audio.createGain(); eco.connect(salida);
+    const retardo = audio.createDelay(1), vuelta = audio.createGain(); retardo.delayTime.value = PULSO * .75; vuelta.gain.value = .38;
+    eco.connect(retardo).connect(vuelta).connect(retardo); vuelta.connect(salida);
+    setInterval(programar, 250);
+  }
+  if (suena) audio.resume().then(programar);
+}
+function botonMusica() { const b = $('#musica'); b.textContent = suena ? '♪ Música: sí' : '♪ Música: no'; b.setAttribute('aria-pressed', suena); }
+$('#musica').onclick = () => {
+  suena = !suena; try { localStorage.setItem('musica', suena ? 'si' : 'no'); } catch {}
+  botonMusica(); if (suena) arrancarMusica(); else audio?.suspend(); $('#musica').blur();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.suspend(); else if (suena && jugando) audio?.resume(); });
+botonMusica();
+
 /* ---------- Juego ---------- */
-let p = { ...SALIDA }, cerca = -1, jugando = false, rumbo = 0, antes = 0, destino = null;
+let p = { ...SALIDA }, cerca = -1, jugando = false, rumbo = -Math.PI / 4, antes = 0, destino = null;
 const vistas = new Set(), teclas = new Set();
 
 const rombos = ESTELAS.map((e, i) => {
@@ -486,7 +614,7 @@ function placa(i) {
 }
 $('#jefe').addEventListener('animationend', () => $('#jefe').hidden = true);
 
-function empezar() { jugando = true; $('#inicio').hidden = true; }
+function empezar() { if (!jugando) arrancarMusica(); jugando = true; $('#inicio').hidden = true; $('#musica').hidden = false; }
 $('#entrar').disabled = false; $('#entrar').textContent = 'Entrar a la cueva';
 $('#entrar').onclick = () => { empezar(); $('#entrar').blur(); };
 
@@ -528,8 +656,20 @@ function paso(ms) {
 
   bicho.position.set(p.x, 0, p.z);
   cuerpo.rotation.y += Math.atan2(Math.sin(rumbo - cuerpo.rotation.y), Math.cos(rumbo - cuerpo.rotation.y)) * .2;
-  cuerpo.position.y = quieto ? 0 : anda ? Math.abs(Math.sin(t * 11)) * .18 : Math.sin(t * 2) * .03;
-  alas.forEach((a, n) => a.rotation.x = (n ? 1 : -1) * (anda ? Math.sin(t * 45) * .7 : .15));
+  const vuelo = quieto ? 0 : t;
+  cuerpo.position.y = .18 + Math.sin(vuelo * (anda ? 9 : 2.4)) * (anda ? .07 : .05);
+  cuerpo.rotation.z += ((anda ? -.2 : 0) - cuerpo.rotation.z) * .15;   // se inclina al avanzar
+  alas.forEach(({ raiz, l, caida }) => raiz.rotation.x = l * (quieto ? 0 : Math.sin(t * (anda ? 42 : 17) + caida * 6) * (anda ? .6 : .3)) - l * .35);
+  bufanda.forEach((b, i) => { b.position.y = .7 - i * (anda ? .012 : .05) + Math.sin(vuelo * (anda ? 14 : 3) - i) * .016 * i; b.position.z = .08 + Math.sin(vuelo * (anda ? 10 : 2) - i * .8) * .02 * i; });
+  antenas.forEach((a, n) => a.rotation.z = Math.sin(vuelo * (anda ? 11 : 2) + n) * .09 + (anda ? .18 : 0));
+  testa.rotation.x = anda ? 0 : Math.sin(vuelo * .8) * .07;
+  ojos.forEach(o => o.scale.y = !quieto && t % 3.7 < .12 ? .1 : 1);
+  if (!quieto) {
+    rastro.copyWithin(3, 0, -3);
+    rastro.set(anda ? [p.x - Math.cos(rumbo) * .5 + Math.sin(t * 31) * .12, .55 + Math.sin(t * 23) * .12, p.z + Math.sin(rumbo) * .5 + Math.cos(t * 27) * .12] : [0, -9, 0], 0);
+    geoRastro.attributes.position.needsUpdate = true;
+    correr(t);
+  }
   cristales.forEach((k, n) => { if (k && !quieto) { k.rotation.y = t + n; k.position.y = 2.7 + Math.sin(t * 1.6 + n) * .16; } });
   vivos.forEach((mover, n) => { const e = ESTELAS[n]; mover(quieto ? 0 : t, p, cerca === n, e); });
   const f = ESTELAS[cerca];
@@ -552,7 +692,7 @@ function paso(ms) {
 foco.y = 1;
 renderer.setAnimationLoop(paso);
 
-window.juego = { medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, ir: i => { empezar(); p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
+window.juego = { audio: () => ({ estado: audio?.state, compas, suena }), medir: () => { const gl = renderer.getContext(), t = performance.now(); for (let n = 0; n < 60; n++) { paso(antes + 16); gl.finish(); } return { ms: (performance.now() - t) / 60, llamadas: renderer.info.render.calls }; }, adelantar: () => { for (let n = 0; n < 160; n++) paso(antes + 33); }, ir: i => { empezar(); p = frente(ESTELAS[i]); destino = null; }, estado: () => ({ ...p, cerca, vistas: vistas.size }), estelas: ESTELAS };
 
 // Autoprueba: abrir juego.html?test y mirar la consola
 if (location.search === '?test') {
